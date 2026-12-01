@@ -129,6 +129,9 @@
   .v .v-tg::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .3s var(--ease-settle); }
   .v .v-tg.on { background: #FF8A4C; } .v .v-tg.on::after { transform: translateX(18px); }
   .v-sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 12px 20px 26px; border-radius: 34px; background: #FBFAF8; box-shadow: 0 -10px 40px rgba(80,50,30,.12); font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.03em; }
+  .v-close { position: absolute; right: 18px; top: 18px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F1EDE9; display: grid; place-items: center; cursor: pointer; }
+  .v-close:active { transform: scale(.92); }
+  .v-sheet { touch-action: none; }
   .v-handle { display: block; width: 40px; height: 5px; border-radius: 3px; background: #DDD6D0; margin: 0 auto 16px; }
   .v-sheet-t { font-size: 20px; font-weight: 600; } .v-sheet-s { margin-top: 4px; font-size: 13.5px; color: rgba(75,64,59,.45); }
   .v-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
@@ -472,18 +475,25 @@ function sheet() {
   const L = mk('div', 'fx', device, { inset:'0', zIndex:60, pointerEvents:'auto' });
   const dim = fadeTop(mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.28)' }));
   const s = mk('div', 'v-sheet', L);
-  s.innerHTML = `<i class="v-handle"></i><div class="v-sheet-t">무엇을 기록할까요?</div><div class="v-sheet-s">다이얼을 돌려도 같은 기록이 남아요</div>
+  s.innerHTML = `<i class="v-handle"></i><button class="v-close" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2 2 12" stroke="#4B403B" stroke-width="1.7" stroke-linecap="round"/></svg></button><div class="v-sheet-t">무엇을 기록할까요?</div><div class="v-sheet-s">다이얼을 돌려도 같은 기록이 남아요</div>
     <div class="v-grid">${[['feed','수유'],['sleep','수면'],['med','투약'],['diaper','기저귀'],['bath','목욕'],['voice','음성 메모']].map(([k,n]) =>
       `<button data-k="${n}"><span>${ICON[k]}</span>${n}</button>`).join('')}</div>`;
   anim(dim, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
   anim(s, [{transform:'translateY(100%)'},{transform:'translateY(0)'}], { duration: 460, easing: EASE.open });
   const close = async msg => {
     anim(dim, [{opacity:1},{opacity:0}], { duration: 260, easing: EASE.smooth });
-    await anim(s, [{transform:'translateY(0)'},{transform:'translateY(100%)'}], { duration: 320, easing: EASE.in });
+    await anim(s, [{transform: s.style.transform || 'translateY(0)'},{transform:'translateY(110%)'}], { duration: 320, easing: EASE.in });
     L.remove(); busy = false; if (msg) toast(msg);
   };
   dim.onclick = () => close();
-  s.querySelectorAll('button').forEach(b => b.onclick = e => { ripple(e); close(`${b.dataset.k} 기록을 남겼어요`); });
+  s.querySelector('.v-close').onclick = e => { e.stopPropagation(); close(); };
+  s.querySelectorAll('.v-grid button').forEach(b => b.onclick = e => { ripple(e); close(`${b.dataset.k} 기록을 남겼어요`); });
+  // drag the sheet down to dismiss
+  let y0 = null, dy = 0;
+  s.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; s.setPointerCapture(e.pointerId); s.style.transition = 'none'; });
+  s.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, (e.clientY - y0) / (device.getBoundingClientRect().width / W)); s.style.transform = `translateY(${dy}px)`; });
+  s.addEventListener('pointerup', () => { if (y0 === null) return; y0 = null; s.style.transition = '';
+    if (dy > 90) close(); else s.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration: 380, easing: EASE.settle }).onfinish = () => s.style.transform = ''; });
 }
 function toast(msg) {
   const t = mk('div', 'v-toast', device); t.textContent = msg;
