@@ -195,7 +195,11 @@ let cur = null, stack = [], busy = false, autoTimer = null;
 const show = id => el[id].classList.remove('hidden');
 const hide = id => { const n = el[id]; n.getAnimations().forEach(a => a.cancel()); n.classList.add('hidden'); n.style.transform = ''; n.style.opacity = ''; n.style.zIndex = ''; n.style.filter = ''; };
 const z = (id, v) => el[id].style.zIndex = v;
-const anim = (node, kf, opt) => node.animate(kf, Object.assign({ fill: 'forwards' }, opt)).finished;
+// iOS keeps a layer rasterised at the scale it had when an animation started, so a scale-up stays blurry.
+// When an animation ends, write its end state as plain style and drop the animation so the layer re-renders sharp.
+const anim = (node, kf, opt) => { const a = node.animate(kf, Object.assign({ fill: 'forwards' }, opt));
+  return a.finished.then(() => { try { if (node.isConnected && !node.classList.contains('screen')) { a.commitStyles(); a.cancel(); } } catch (e) {} return a; }); };
+const SAFE_TOP = () => document.body.classList.contains('bare') ? 58 : 11; // keep the pill clear of the phone's real status bar
 function settle(id) { for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
 
 async function transition(from, to, kind) {
@@ -322,19 +326,21 @@ async function sync() {
     'radial-gradient(60% 40% at 80% 18%, #F9A679 0%, rgba(249,166,121,0) 70%), radial-gradient(70% 40% at 15% 85%, #FBCB9E 0%, rgba(251,203,158,0) 70%), radial-gradient(60% 30% at 90% 92%, #F5D2C0 0%, rgba(245,210,192,0) 70%), linear-gradient(180deg, #F6C6A8 0%, #F3B49A 38%, #F8BC8C 55%, #F9C99E 100%)' });
   await anim(bg, [{opacity:0},{opacity:1}], { duration: 480, easing: EASE.smooth });
   [dim, apricot, white, w1, w2, w3].forEach(n => n.remove());
-  const pill = mk('img', 'fx', L, { left:'20px', top:'11px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
-  await anim(pill, [{transform:'scale(.35)', opacity:.4},{transform:'scale(1)', opacity:1}], { duration: 520, easing: EASE.settle });
+  const PT = SAFE_TOP();
+  const pill = mk('img', 'fx', L, { left:'20px', top:PT+'px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
+  // grow from a small island by size (not scale) so the image stays crisp on iPhone
+  await anim(pill, [{left:'138px', top:PT+'px', width:'126px', height:'30px', opacity:.4},{left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:1}], { duration: 520, easing: EASE.settle });
   bg.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,8px)'}], { duration: 2600, easing:'linear', fill:'forwards' });
   await new Promise(r => setTimeout(r, 480));
   // E5 받은 화면 펼쳐짐 + 연동 완료
-  const done = mk('img', 'fx', L, { left:'20px', top:'11px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
+  const done = mk('img', 'fx', L, { left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
   anim(done, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
-  const mini = mk('div', 'fx', L, { left:'88px', top:'113px', width:'225px', height:'489px', borderRadius:'26px', overflow:'hidden', boxShadow:'0 24px 50px rgba(150,80,40,.25)', backgroundImage:`url(${IMG('s11a')})`, backgroundSize:'225px 489px', opacity:0 });
+  const mini = mk('div', 'fx', L, { left:'88px', top:(PT+102)+'px', width:'225px', height:'489px', borderRadius:'26px', overflow:'hidden', boxShadow:'0 24px 50px rgba(150,80,40,.25)', backgroundImage:`url(${IMG('s11a')})`, backgroundSize:'225px 489px', opacity:0 });
   await anim(mini, [{opacity:0, transform:'translateY(40px) scale(.6)'},{opacity:.95, transform:'translateY(0) scale(1)'}], { duration: 650, easing: EASE.open });
   await new Promise(r => setTimeout(r, 350));
   // unfold to the real 11 screen
   show('11a'); el['11a'].style.zIndex = 30; el['11a'].style.opacity = 0;
-  anim(mini, [{left:'88px', top:'113px', width:'225px', height:'489px', borderRadius:'26px', backgroundSize:'225px 489px'},{left:'0px', top:'0px', width:'402px', height:'874px', borderRadius:'0px', backgroundSize:'402px 874px'}], { duration: 560, easing: EASE.open });
+  anim(mini, [{left:'88px', top:(PT+102)+'px', width:'225px', height:'489px', borderRadius:'26px', backgroundSize:'225px 489px'},{left:'0px', top:'0px', width:'402px', height:'874px', borderRadius:'0px', backgroundSize:'402px 874px'}], { duration: 560, easing: EASE.open });
   await new Promise(r => setTimeout(r, 380));
   await anim(el['11a'], [{opacity:0},{opacity:1}], { duration: 260, easing: EASE.smooth });
   anim(pill, [{opacity:1},{opacity:0}], { duration: 200 }); await anim(done, [{opacity:1, transform:'scale(1)'},{opacity:0, transform:'scale(.6) translateY(-20px)'}], { duration: 360, easing: EASE.in });
