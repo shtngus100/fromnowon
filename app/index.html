@@ -70,8 +70,12 @@ const device = document.getElementById('device');
 
 /* ---------- layout: fit the 402×874 device to the viewport ---------- */
 function fit() {
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const bare = vw < 520 || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const touchPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 520;
+  let vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+  if (window.visualViewport) { vw = Math.min(vw, visualViewport.width) || vw; vh = visualViewport.height || vh; }
+  if (standalone && touchPhone) { vw = Math.min(screen.width, screen.height); vh = Math.max(screen.width, screen.height); }
+  const bare = vw < 520 || standalone || touchPhone;
   document.body.classList.toggle('bare', bare);
   const stage = document.getElementById('stage');
   if (bare) {
@@ -90,7 +94,9 @@ function fit() {
     stage.style.transform = `scale(${s})`;
   }
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('pageshow', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit(); [50, 300, 1000, 2500].forEach(t => setTimeout(fit, t));
 (() => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
