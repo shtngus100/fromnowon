@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="from now on">
 <meta name="theme-color" content="#F1EFEB">
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,24 +75,21 @@ function fit() {
   const touchPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 520;
   let vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
   if (window.visualViewport) { vw = Math.min(vw, visualViewport.width) || vw; vh = visualViewport.height || vh; }
-  if (standalone && touchPhone) {
-    vw = Math.min(screen.width, screen.height); vh = Math.max(screen.width, screen.height);
-    // iOS home-screen apps can report a viewport shorter than the screen and clip below it: size the page to the full screen
-    for (const el of [document.documentElement, document.body]) { el.style.height = vh + 'px'; el.style.minHeight = vh + 'px'; }
-  }
   const bare = vw < 520 || standalone || touchPhone;
   document.body.classList.toggle('bare', bare);
   const stage = document.getElementById('stage');
   if (bare) {
     // phone: fill the width edge to edge; the real OS status bar sits over the empty top band
-    const s = Math.min(vw / W, vh / H * 1.04);
+    const s = standalone ? Math.min(vw / W, vh / (H - 46)) : Math.min(vw / W, vh / H * 1.04); // standalone: hide the empty status-bar band, keep a little air above the header
     const top = Math.max(0, (vh - H * s) / 2);
     stage.style.transformOrigin = 'top left';
     stage.style.position = 'fixed';
     stage.style.left = ((vw - W * s) / 2) + 'px';
     stage.style.top = (vh >= H * s ? top : vh - H * s) + 'px';
     stage.style.transform = `scale(${s})`;
+    window.__cropTop = Math.max(0, (H * s - vh) / s); // stage px hidden above the viewport
   } else {
+    window.__cropTop = 0;
     stage.style.transformOrigin = 'center center';
     stage.style.position = 'relative'; stage.style.left = stage.style.top = '';
     const s = Math.min((vw - 60) / W, (vh - 90) / H);
@@ -199,8 +196,11 @@ const z = (id, v) => el[id].style.zIndex = v;
 // When an animation ends, write its end state as plain style and drop the animation so the layer re-renders sharp.
 const anim = (node, kf, opt) => { const a = node.animate(kf, Object.assign({ fill: 'forwards' }, opt));
   return a.finished.then(() => { try { if (node.isConnected && !node.classList.contains('screen')) { a.commitStyles(); a.cancel(); } } catch (e) {} return a; }); };
-const SAFE_TOP = () => document.body.classList.contains('bare') ? 58 : 11; // keep the pill clear of the phone's real status bar
-function settle(id) { for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
+const SAFE_TOP = () => (window.__cropTop || 0) > 20 ? window.__cropTop + 8 : 11; // keep the pill clear of the phone's real status bar
+const TOPC = {};
+function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = TOPC[k]; if (!c) return;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', c); document.body.style.backgroundColor = c; }
+function settle(id) { tint(id); for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
 
 async function transition(from, to, kind) {
   busy = true; show(to); const A = el[from], B = el[to];
@@ -352,7 +352,10 @@ async function sync() {
 /* ---------- boot: preload every image, then fade in the home screen ---------- */
 const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced']))];
 Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); }))).then(() => {
-  show('01'); cur = '01';
+  for (const k of ALL) { try { const i = new Image(); i.src = IMG(k); const c = document.createElement('canvas'); c.width = 1; c.height = 1;
+    const x = c.getContext('2d'); x.drawImage(i, 10, 125, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+    TOPC[k] = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) {} }
+  show('01'); cur = '01'; tint('01');
   const l = document.getElementById('loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 520);
   el['01'].animate([{opacity:0, transform:'scale(.98)'},{opacity:1, transform:'scale(1)'}], { duration: 600, easing: EASE.settle });
 });
