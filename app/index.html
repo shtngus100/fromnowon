@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="from now on">
+<meta name="theme-color" content="#F1EFEB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>from now on</title>
+<style>
+  :root { --ease-open: cubic-bezier(.32,.72,0,1); --ease-smooth: cubic-bezier(.4,0,.2,1); --ease-settle: cubic-bezier(.16,1,.3,1); --ease-press: cubic-bezier(.45,0,.55,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #E9E5DF; overflow: hidden; touch-action: manipulation; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 402px; height: 874px; transform-origin: center center; }
+  #device { position: absolute; inset: 0; border-radius: 56px; overflow: hidden; background: #F1EFEB; box-shadow: 0 40px 90px rgba(80,55,35,.18), 0 0 0 10px #1c1a19, 0 0 0 11px #3a3633; isolation: isolate; }
+  body.bare { background: #F1EFEB; overscroll-behavior: none; }
+  body.bare #device { border-radius: 0; box-shadow: none; }
+  #sbar { position: absolute; left: 0; top: 0; width: 402px; height: 62px; z-index: 90; pointer-events: none; }
+  body.bare #sbar { display: none; }
+  #a2hs { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; display: none; align-items: center; gap: 10px; padding: 11px 14px 11px 16px; border-radius: 18px; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(90,60,40,.16); font-size: 13px; line-height: 1.35; color: #4B403B; letter-spacing: -.2px; white-space: nowrap; }
+  #a2hs b { color: #FF8A4C; font-weight: 600; }
+  #a2hs button { border: 0; background: transparent; font-size: 17px; color: #a49a92; padding: 0 2px; cursor: pointer; }
+  body.show-a2hs #a2hs { display: flex; }
+  .screen { position: absolute; inset: 0; background-size: 402px 874px; background-repeat: no-repeat; will-change: transform, opacity; }
+  .screen.hidden { display: none; }
+  .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; border-radius: 22px; transition: transform .18s var(--ease-press), background-color .18s; }
+  .hot:active, .hot.pressed { transform: scale(.97); background-color: rgba(60,40,30,.05); }
+  .hot.round { border-radius: 50%; }
+  @font-face { font-family: 'PretendardSub'; font-weight: 500; src: url(data:font/woff2;base64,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) format('woff2'); }
+  @font-face { font-family: 'PretendardSub'; font-weight: 400; src: url(data:font/woff2;base64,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) format('woff2'); }
+  .lbl { position: absolute; display: flex; flex-direction: column; gap: 1px; font-family: 'PretendardSub', Pretendard, sans-serif; letter-spacing: -0.01em; color: #4B403B; pointer-events: none; }
+  .lbl b { font-weight: 500; font-size: 11.5px; line-height: 1.3; }
+  .lbl i { font-style: normal; font-weight: 400; font-size: 10px; line-height: 1.3; opacity: .45; }
+  /* tab bar */
+  .tabbar { position: absolute; left: 102px; top: 791px; width: 199px; height: 58px; border-radius: 32px; background: rgba(255,255,255,.85); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); box-shadow: 0 10px 30px rgba(90,60,40,.12); }
+  .tabbar .pill { position: absolute; top: 4px; left: 3px; width: 67px; height: 50px; border-radius: 29px; background: rgba(255,140,77,.15); transition: transform .42s var(--ease-smooth); }
+  .tabbar img { position: absolute; inset: 0; width: 199px; height: 58px; pointer-events: none; }
+  .tabbar button { position: absolute; top: 0; width: 66px; height: 58px; border: 0; background: transparent; cursor: pointer; }
+  /* fx layers */
+  .fx { position: absolute; pointer-events: none; }
+  .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, rgba(255,140,77,.28) 0%, rgba(255,140,77,.12) 45%, rgba(255,140,77,0) 70%); pointer-events: none; z-index: 50; }
+  #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #F1EFEB; z-index: 100; transition: opacity .5s var(--ease-smooth); }
+  #loader .dot { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFB07F, #FF8A4C); animation: breathe 1.4s var(--ease-smooth) infinite alternate; }
+  #loader span { font-size: 15px; color: #8a7f77; letter-spacing: -.2px; }
+  @keyframes breathe { from { transform: scale(.85); opacity: .7 } to { transform: scale(1.05); opacity: 1 } }
+  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; color: #9a9088; letter-spacing: -.2px; white-space: nowrap; }
+  body.bare #hint { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="device">
+    <img id="sbar" src="img/statusbar.webp" alt="">
+    <div id="loader"><div class="dot"></div><span>from now on</span></div>
+  </div>
+</div>
+<div id="hint">from now on · 앱 프로토타입</div>
+<div id="a2hs"><span>공유 버튼 → <b>홈 화면에 추가</b>하면 앱처럼 열려요</span><button aria-label="닫기" onclick="document.body.classList.remove('show-a2hs');try{localStorage.setItem('fno-a2hs','1')}catch(e){}">×</button></div>
+<script>
+const W = 402, H = 874;
+const IMG = k => `img/${k}.webp`;
+const EASE = { open: 'cubic-bezier(.32,.72,0,1)', smooth: 'cubic-bezier(.4,0,.2,1)', settle: 'cubic-bezier(.16,1,.3,1)', press: 'cubic-bezier(.45,0,.55,1)', in: 'cubic-bezier(.55,0,1,.45)', out: 'cubic-bezier(0,.55,.45,1)' };
+const device = document.getElementById('device');
+
+/* ---------- layout: fit the 402×874 device to the viewport ---------- */
+function fit() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const bare = vw < 520 || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  document.body.classList.toggle('bare', bare);
+  const stage = document.getElementById('stage');
+  if (bare) {
+    // phone: fill the width edge to edge; the real OS status bar sits over the empty top band
+    const s = Math.min(vw / W, vh / H * 1.04);
+    const top = Math.max(0, (vh - H * s) / 2);
+    stage.style.transformOrigin = 'top left';
+    stage.style.position = 'fixed';
+    stage.style.left = ((vw - W * s) / 2) + 'px';
+    stage.style.top = (vh >= H * s ? top : vh - H * s) + 'px';
+    stage.style.transform = `scale(${s})`;
+  } else {
+    stage.style.transformOrigin = 'center center';
+    stage.style.position = 'relative'; stage.style.left = stage.style.top = '';
+    const s = Math.min((vw - 60) / W, (vh - 90) / H);
+    stage.style.transform = `scale(${s})`;
+  }
+}
+addEventListener('resize', fit); fit();
+(() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let seen = false; try { seen = localStorage.getItem('fno-a2hs') === '1'; } catch (e) {}
+  if (ios && !standalone && !seen && window.top === window.self) {
+    setTimeout(() => document.body.classList.add('show-a2hs'), 2200);
+    setTimeout(() => document.body.classList.remove('show-a2hs'), 9000);
+  }
+})();
+
+/* ---------- screens & hotspots (Figma coordinates, 402×874) ---------- */
+const TAB_X = { home: 3, care: 64, explore: 128 };
+const SCREENS = {
+  '01':  { img: 's01', tab: 'home', hot: [
+            [13,222,377,108, () => go('04','push')],
+            [13,350,183,186, () => go('04','push')],
+            [207,350,183,186, () => go('05','push')],
+            [292,66,38,38, () => sync(), 'round'] ] },
+  '04':  { img: 's04', tab: 'home', hot: [ [24,66,38,38, () => back(), 'round'] ] },
+  '05':  { img: 's05', tab: 'home', hot: [
+            [13,66,38,38, () => back(), 'round'],
+            [13,206,183,176, () => go('06b','push')], [207,206,183,176, () => go('06b','push')],
+            [13,400,183,176, () => go('06b','push')], [207,400,183,176, () => go('06b','push')],
+            [13,604,377,84, () => go('06a','up')] ] },
+  '06a': { img: 's06a', hot: [ [13,66,38,38, () => back(), 'round'], [13,712,377,56, () => go('06b','push', true)] ] },
+  '06b': { img: 's06b', hot: [ [13,66,38,38, () => goTo('05','back'), 'round'] ] },
+  '08':  { img: 's08', tab: 'care', layers: 'qcard', hot: [
+            [45,202,313,244, () => expandCard()],
+            [13,462,183,168, () => go('09','push')], [207,462,182,168, () => go('10','push')],
+            [13,646,377,127, () => go('11a','push')], [318,104,72,72, () => go('11b','push')] ] },
+  'Q':   { img: 'sQ', hot: [ [13,66,38,38, () => back(), 'round'],
+            [105,636,48,48, () => back(), 'round'], [173,636,48,48, () => back(), 'round'], [241,632,56,56, () => back(), 'round'] ] },
+  '09':  { img: 's09', tab: 'care', hot: [ [13,66,38,38, () => back(), 'round'] ] },
+  '10':  { img: 's10', hot: [ [24,66,38,38, () => back(), 'round'] ] },
+  '11a': { img: 's11a', hot: [ [13,66,38,38, () => goTo('08','back'), 'round'], [73,208,62,33, () => swap('11b')] ] },
+  '11b': { img: 's11b', labels: [[34,781,'무호흡','기록하며 지켜보기'],[152,781,'두드러기','보습 후 3일 관찰'],[273,781,'낮잠 2시간','2시간 넘으면 깨우기']], hot: [ [13,66,38,38, () => goTo('08','back'), 'round'], [13,208,52,33, () => swap('11a')] ] },
+  '13':  { img: 's13', tab: 'explore', hot: [
+            [13,655,154,33, () => bloom()], [175,655,178,33, () => bloom()], [341,724,38,38, () => bloom(), 'round'] ] },
+  '14a': { img: 's14a', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'] ] },
+  '14b': { img: 's14b', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'] ] },
+  '14c': { img: 's14c', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'], [93,250,220,300, () => { stopAuto(); go('15','fade'); }] ] },
+  '15':  { img: 's15', card: 'card15', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
+            [13,198,377,400, () => flip('16')], [145,615,48,48, () => goTo('13','back'), 'round'], [213,611,56,56, () => go('Q','push'), 'round'] ] },
+  '16':  { img: 's16', card: 'card16', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
+            [13,198,377,400, () => flip('15')], [145,615,48,48, () => goTo('13','back'), 'round'], [213,611,56,56, () => go('Q','push'), 'round'] ] },
+};
+const HUB = { home: '01', care: '08', explore: '13' };
+
+/* ---------- build DOM ---------- */
+const el = {};
+function mk(tag, cls, parent, style) { const n = document.createElement(tag); if (cls) n.className = cls; if (style) Object.assign(n.style, style); if (parent) parent.appendChild(n); return n; }
+function tabbar(parent, tab) {
+  const tb = mk('div', 'tabbar', parent);
+  const pill = mk('div', 'pill', tb); pill.style.transform = `translateX(${TAB_X[tab]-3}px)`;
+  const icons = mk('img', '', tb); icons.src = IMG({home:'tab_home',care:'tab_care',explore:'tab_explore'}[tab]); icons.alt = '';
+  [['home',0],['care',66],['explore',133]].forEach(([t,x]) => { const b = mk('button','',tb,{left:x+'px'}); b.setAttribute('aria-label', t); b.onclick = e => { ripple(e); switchTab(t); }; });
+  return { tb, pill };
+}
+for (const [id, s] of Object.entries(SCREENS)) {
+  const n = mk('div', 'screen hidden', device); n.style.backgroundImage = `url(${IMG(s.img)})`; n.dataset.id = id;
+  if (s.card) { // separate card so it can flip; card image has 33.5px shadow bleed on the left
+    const c = mk('div', 'fx', n, { left: '13px', top: '198px', width: '377px', height: '426px', perspective: '1400px' });
+    const im = mk('img', '', c, { position:'absolute', left:'-33.6px', top:'0', width:'444.1px', height:'474.5px', pointerEvents:'none' }); im.src = IMG(s.card); im.alt='';
+    s.cardEl = c; s.cardImg = im;
+  }
+  if (s.layers === 'qcard') {
+    const c = mk('div', 'fx', n, { left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px', overflow:'hidden' });
+    const im = mk('img', '', c, { position:'absolute', left:'-18.35px', top:'0', width:'349.7px', height:'272.4px', pointerEvents:'none' }); im.src = IMG('qcard'); im.alt='';
+    s.qEl = c;
+  }
+  for (const [x,y,w,h,fn,cls] of s.hot) { const b = mk('button', 'hot' + (cls ? ' '+cls : ''), n, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' }); b.onclick = e => { if (busy) return; ripple(e); fn(); }; }
+  if (s.labels) for (const [x,y,t1,t2] of s.labels) { const d = mk('div','lbl',n,{ left:x+'px', top:y+'px' }); mk('b','',d).textContent = t1; mk('i','',d).textContent = t2; }
+  if (s.tab) s.tabUI = tabbar(n, s.tab);
+  el[id] = n;
+}
+
+/* ---------- touch ripple ---------- */
+function ripple(e) {
+  const r = device.getBoundingClientRect(), s = r.width / W;
+  const x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+  const d = mk('div', 'ripple', device, { left: x+'px', top: y+'px' });
+  d.animate([{ transform:'scale(.3)', opacity:.9 }, { transform:'scale(1.5)', opacity:0 }], { duration: 520, easing: EASE.out }).onfinish = () => d.remove();
+}
+
+/* ---------- navigation engine ---------- */
+let cur = null, stack = [], busy = false, autoTimer = null;
+const show = id => el[id].classList.remove('hidden');
+const hide = id => { const n = el[id]; n.getAnimations().forEach(a => a.cancel()); n.classList.add('hidden'); n.style.transform = ''; n.style.opacity = ''; n.style.zIndex = ''; n.style.filter = ''; };
+const z = (id, v) => el[id].style.zIndex = v;
+const anim = (node, kf, opt) => node.animate(kf, Object.assign({ fill: 'forwards' }, opt)).finished;
+function settle(id) { for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
+
+async function transition(from, to, kind) {
+  busy = true; show(to); const A = el[from], B = el[to];
+  const D = 420;
+  if (kind === 'push') { z(from,1); z(to,2);
+    await Promise.all([ anim(A, [{transform:'translateX(0)'},{transform:'translateX(-28%)', filter:'brightness(.96)'}], {duration:D, easing:EASE.open}),
+      anim(B, [{transform:'translateX(100%)', boxShadow:'-20px 0 40px rgba(0,0,0,.08)'},{transform:'translateX(0)', boxShadow:'-20px 0 40px rgba(0,0,0,0)'}], {duration:D, easing:EASE.open}) ]);
+  } else if (kind === 'back') { z(from,2); z(to,1);
+    await Promise.all([ anim(A, [{transform:'translateX(0)'},{transform:'translateX(100%)'}], {duration:D, easing:EASE.open}),
+      anim(B, [{transform:'translateX(-28%)', filter:'brightness(.96)'},{transform:'translateX(0)', filter:'brightness(1)'}], {duration:D, easing:EASE.open}) ]);
+  } else if (kind === 'up') { z(from,1); z(to,2);
+    await Promise.all([ anim(A, [{transform:'scale(1)'},{transform:'scale(.96)', filter:'brightness(.94)'}], {duration:480, easing:EASE.open}),
+      anim(B, [{transform:'translateY(100%)'},{transform:'translateY(0)'}], {duration:480, easing:EASE.open}) ]);
+  } else if (kind === 'down') { z(from,2); z(to,1);
+    await Promise.all([ anim(A, [{transform:'translateY(0)'},{transform:'translateY(100%)'}], {duration:440, easing:EASE.open}),
+      anim(B, [{transform:'scale(.96)', filter:'brightness(.94)'},{transform:'scale(1)', filter:'brightness(1)'}], {duration:440, easing:EASE.open}) ]);
+  } else { // fade / tab
+    z(from,1); z(to,2);
+    await anim(B, [{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}], {duration: kind==='slow' ? 600 : 360, easing:EASE.smooth});
+  }
+  settle(to);
+}
+async function go(to, kind = 'push', replace = false) { if (busy || to === cur) return; if (!replace) stack.push({ id: cur, kind }); await transition(cur, to, kind); }
+async function back() { if (busy) return; const prev = stack.pop(); if (!prev) return; const rev = { push:'back', up:'down', fade:'fade' }[prev.kind] || 'back'; await transition(cur, prev.id, rev); }
+async function goTo(id, kind) { if (busy) return; while (stack.length && stack[stack.length-1].id !== id) stack.pop(); stack.pop(); stopAuto(); await transition(cur, id, kind); }
+async function swap(id) { if (busy) return; await transition(cur, id, 'fade'); }
+function stopAuto() { clearTimeout(autoTimer); autoTimer = null; }
+
+async function switchTab(tab) {
+  const to = HUB[tab]; if (busy) return;
+  const fromTab = SCREENS[cur].tab; stack = []; stopAuto();
+  if (to === cur) return;
+  busy = true; show(to);
+  const pa = SCREENS[cur].tabUI?.pill, pb = SCREENS[to].tabUI.pill;
+  if (pb) { pb.style.transition = 'none'; pb.style.transform = `translateX(${TAB_X[fromTab]-3}px)`; pb.offsetWidth; pb.style.transition = ''; requestAnimationFrame(() => pb.style.transform = `translateX(${TAB_X[tab]-3}px)`); }
+  if (pa) pa.style.transform = `translateX(${TAB_X[tab]-3}px)`;
+  z(cur,1); z(to,2);
+  await anim(el[to], [{opacity:0},{opacity:1}], { duration: 420, easing: EASE.smooth });
+  if (pa) { const t = SCREENS[cur].tab; setTimeout(() => { pa.style.transition='none'; pa.style.transform = `translateX(${TAB_X[t]-3}px)`; pa.offsetWidth; pa.style.transition=''; }, 30); }
+  settle(to);
+}
+
+/* ---------- M1: 08 → 질문카드 card expand (from 「모션/진료 카드가 질문카드로 v2」) ---------- */
+async function expandCard() {
+  busy = true; stack.push({ id:'08', kind:'fade' });
+  const A = el['08'], q = SCREENS['08'].qEl, Q = el['Q'];
+  // pull the card above the screen so it can grow freely
+  const card = q.cloneNode(true); card.style.zIndex = 5; device.appendChild(card); q.style.visibility = 'hidden';
+  const img = card.querySelector('img');
+  await anim(card, [{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}], { duration: 220, easing: EASE.press });
+  show('Q'); z('08',1); Q.style.zIndex = 6; Q.style.opacity = 0;
+  const T = 620;
+  anim(A, [{transform:'scale(1)', opacity:1},{transform:'scale(.95)', opacity:0}], { duration: T, easing: EASE.open });
+  anim(card, [{left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px'},{left:'13px', top:'203px', width:'377px', height:'440px', borderRadius:'31.4px'}], { duration: T, easing: EASE.open });
+  anim(img, [{transform:'translate(0,0) scale(1)'},{transform:'translate(14px,84px) scale(1.7)'}], { duration: T, easing: EASE.open });
+  await new Promise(r => setTimeout(r, T*0.55));
+  await anim(Q, [{opacity:0},{opacity:1}], { duration: 360, easing: EASE.settle });
+  card.remove(); q.style.visibility = ''; Q.style.opacity = '';
+  settle('Q');
+}
+
+/* ---------- M2: 13 → 14 search bloom (from 「모션/검색창 등장 + 질문 합본」) then auto search ---------- */
+function blob(parent, style) { return mk('div', 'fx', parent, Object.assign({ borderRadius:'50%' }, style)); }
+async function bloom() {
+  busy = true; stack.push({ id:'13', kind:'fade' });
+  const A = el['13']; const cx = 201, cy = 743;
+  const glow = blob(device, { left:(cx-168)+'px', top:(cy-130)+'px', width:'336px', height:'260px', background:'radial-gradient(closest-side, rgba(255,140,77,.45), rgba(255,140,77,0))', filter:'blur(30px)', zIndex:5, opacity:0 });
+  const bl = blob(device, { left:(cx-130)+'px', top:(cy-130)+'px', width:'260px', height:'260px', background:'radial-gradient(closest-side, rgba(255,140,77,.5), rgba(255,209,179,.38) 45%, rgba(255,209,179,0))', filter:'blur(8px)', zIndex:6, opacity:0 });
+  const rp = blob(device, { left:(cx-78)+'px', top:(cy-78)+'px', width:'156px', height:'156px', border:'6px solid rgba(255,158,102,.9)', filter:'blur(1.5px)', zIndex:7, opacity:0 });
+  anim(glow, [{opacity:0},{opacity:1, offset:.35},{opacity:1, offset:.6},{opacity:0}], { duration: 950, easing: EASE.smooth });
+  anim(bl, [{opacity:0, transform:'scale(.1)'},{opacity:.9, transform:'scale(1.2)', offset:.35},{opacity:0, transform:'scale(2.6)'}], { duration: 850, delay:120, easing: EASE.open });
+  anim(rp, [{opacity:0, transform:'scale(.3)'},{opacity:.85, transform:'scale(1.4)', offset:.3},{opacity:0, transform:'scale(4.2)'}], { duration: 900, delay:180, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 520));
+  show('14a'); z('13',1); z('14a',8);
+  await anim(el['14a'], [{opacity:0, transform:'scale(1.03)'},{opacity:1, transform:'scale(1)'}], { duration: 480, easing: EASE.settle });
+  glow.remove(); bl.remove(); rp.remove();
+  settle('14a'); autoSearch();
+}
+function drift(node, ms) { node.animate([{ backgroundPosition:'0px 0px', transform:'scale(1)' },{ backgroundPosition:'0px 0px', transform:'scale(1.015)' }], { duration: ms, easing:'linear', fill:'forwards' }); }
+function autoSearch() {
+  drift(el['14a'], 1300);
+  const step = (from, to, ms, next) => { autoTimer = setTimeout(async () => { if (cur !== from) return; busy = true; show(to); z(from,1); z(to,2);
+    await anim(el[to], [{opacity:0},{opacity:1}], { duration: 450, easing: EASE.smooth }); settle(to); if (to.startsWith('14')) drift(el[to], 1400); next && next(); }, ms); };
+  step('14a','14b', 850, () => step('14b','14c', 850, () => step('14c','15', 1300, () => { stack = [{ id:'13', kind:'fade' }]; })));
+}
+
+/* ---------- M3: 15 ↔ 16 card flip (from 「G-2 코어 서비스 카드 뒤집기」) ---------- */
+async function flip(to) {
+  busy = true; const from = cur, a = SCREENS[from], b = SCREENS[to];
+  show(to); z(from,2); z(to,1);
+  b.cardEl.style.visibility = 'hidden';
+  // background crossfade underneath the flipping card
+  const half = 230;
+  anim(el[from], [{opacity:1},{opacity:0}], { duration: half*2, easing: EASE.smooth });
+  await anim(a.cardImg, [{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}], { duration: half, easing: EASE.in });
+  a.cardImg.style.visibility = 'hidden';
+  const ghost = b.cardEl.cloneNode(true); ghost.style.visibility=''; ghost.style.zIndex = 9; device.appendChild(ghost);
+  const gi = ghost.querySelector('img');
+  await anim(gi, [{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}], { duration: half, easing: EASE.out });
+  b.cardEl.style.visibility = ''; ghost.remove(); a.cardImg.style.visibility = ''; a.cardImg.getAnimations().forEach(x=>x.cancel());
+  el[from].getAnimations().forEach(x=>x.cancel());
+  settle(to);
+}
+
+/* ---------- E: 진료 답변 연동 — dial record arrives on the phone ---------- */
+async function sync() {
+  busy = true; stack = [];
+  const L = mk('div', 'fx', device, { inset:'0', zIndex:20, overflow:'hidden' });
+  const dim = mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.18)', opacity:0 });
+  const apricot = blob(L, { left:'-79px', top:'-120px', width:'560px', height:'320px', background:'radial-gradient(closest-side, rgba(255,160,105,1), rgba(255,170,120,0))', filter:'blur(14px)', opacity:0 });
+  const white = blob(L, { left:'51px', top:'-40px', width:'300px', height:'140px', background:'radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,0))', filter:'blur(10px)', opacity:0 });
+  // E2 빛 번짐
+  anim(dim, [{opacity:0},{opacity:1}], { duration: 500, easing: EASE.open });
+  anim(apricot, [{opacity:0, transform:'scale(.2)'},{opacity:.85, transform:'scale(1)'}], { duration: 700, delay:60, easing: EASE.open });
+  await anim(white, [{opacity:0, transform:'scale(.3)'},{opacity:.95, transform:'scale(1)'}], { duration: 650, delay:150, easing: EASE.open });
+  // E3 물결
+  const wave = (d, c, w) => blob(L, { left:(201-d/2)+'px', top:(-d/2+40)+'px', width:d+'px', height:d+'px', border:`${w}px solid ${c}`, filter:'blur(6px)', opacity:0 });
+  const w1 = wave(1150,'rgba(255,190,150,.9)',90), w2 = wave(1090,'rgba(255,255,255,.85)',10), w3 = wave(1120,'rgba(255,214,170,.9)',24);
+  [w1,w2,w3].forEach((w,i) => anim(w, [{opacity:0, transform:'scale(.2)'},{opacity:1, transform:'scale(.7)', offset:.5},{opacity:.9, transform:'scale(1)'}], { duration: 900, delay: i*60, easing: EASE.open }));
+  await new Promise(r => setTimeout(r, 560));
+  // E4 그라데이션 배경 + 알약 연동 중
+  const bg = mk('div', 'fx', L, { inset:'0', opacity:0, background:
+    'radial-gradient(60% 40% at 80% 18%, #F9A679 0%, rgba(249,166,121,0) 70%), radial-gradient(70% 40% at 15% 85%, #FBCB9E 0%, rgba(251,203,158,0) 70%), radial-gradient(60% 30% at 90% 92%, #F5D2C0 0%, rgba(245,210,192,0) 70%), linear-gradient(180deg, #F6C6A8 0%, #F3B49A 38%, #F8BC8C 55%, #F9C99E 100%)' });
+  await anim(bg, [{opacity:0},{opacity:1}], { duration: 480, easing: EASE.smooth });
+  [dim, apricot, white, w1, w2, w3].forEach(n => n.remove());
+  const pill = mk('img', 'fx', L, { left:'20px', top:'11px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
+  await anim(pill, [{transform:'scale(.35)', opacity:.4},{transform:'scale(1)', opacity:1}], { duration: 520, easing: EASE.settle });
+  bg.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,8px)'}], { duration: 2600, easing:'linear', fill:'forwards' });
+  await new Promise(r => setTimeout(r, 480));
+  // E5 받은 화면 펼쳐짐 + 연동 완료
+  const done = mk('img', 'fx', L, { left:'20px', top:'11px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
+  anim(done, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
+  const mini = mk('div', 'fx', L, { left:'88px', top:'113px', width:'225px', height:'489px', borderRadius:'26px', overflow:'hidden', boxShadow:'0 24px 50px rgba(150,80,40,.25)', backgroundImage:`url(${IMG('s11a')})`, backgroundSize:'225px 489px', opacity:0 });
+  await anim(mini, [{opacity:0, transform:'translateY(40px) scale(.6)'},{opacity:.95, transform:'translateY(0) scale(1)'}], { duration: 650, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 350));
+  // unfold to the real 11 screen
+  show('11a'); el['11a'].style.zIndex = 30; el['11a'].style.opacity = 0;
+  anim(mini, [{left:'88px', top:'113px', width:'225px', height:'489px', borderRadius:'26px', backgroundSize:'225px 489px'},{left:'0px', top:'0px', width:'402px', height:'874px', borderRadius:'0px', backgroundSize:'402px 874px'}], { duration: 560, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 380));
+  await anim(el['11a'], [{opacity:0},{opacity:1}], { duration: 260, easing: EASE.smooth });
+  anim(pill, [{opacity:1},{opacity:0}], { duration: 200 }); await anim(done, [{opacity:1, transform:'scale(1)'},{opacity:0, transform:'scale(.6) translateY(-20px)'}], { duration: 360, easing: EASE.in });
+  L.remove(); el['11a'].style.opacity = '';
+  stack = [{ id:'01', kind:'push' }];
+  settle('11a');
+}
+
+/* ---------- boot: preload every image, then fade in the home screen ---------- */
+const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced']))];
+Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); }))).then(() => {
+  show('01'); cur = '01';
+  const l = document.getElementById('loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 520);
+  el['01'].animate([{opacity:0, transform:'scale(.98)'},{opacity:1, transform:'scale(1)'}], { duration: 600, easing: EASE.settle });
+});
+// keyboard back (Esc) for desktop demos
+addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+</script>
+</body>
+</html>
