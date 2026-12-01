@@ -75,7 +75,11 @@ function fit() {
   const touchPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 520;
   let vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
   if (window.visualViewport) { vw = Math.min(vw, visualViewport.width) || vw; vh = visualViewport.height || vh; }
-  if (standalone && touchPhone) { vw = Math.min(screen.width, screen.height); vh = Math.max(screen.width, screen.height); }
+  if (standalone && touchPhone) {
+    vw = Math.min(screen.width, screen.height); vh = Math.max(screen.width, screen.height);
+    // iOS home-screen apps can report a viewport shorter than the screen and clip below it: size the page to the full screen
+    for (const el of [document.documentElement, document.body]) { el.style.height = vh + 'px'; el.style.minHeight = vh + 'px'; }
+  }
   const bare = vw < 520 || standalone || touchPhone;
   document.body.classList.toggle('bare', bare);
   const stage = document.getElementById('stage');
@@ -98,6 +102,10 @@ function fit() {
 addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('pageshow', fit);
 if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 fit(); [50, 300, 1000, 2500].forEach(t => setTimeout(fit, t));
+if (/debug/.test(location.search)) setInterval(() => {
+  let d = document.getElementById('dbg'); if (!d) { d = document.createElement('div'); d.id = 'dbg'; d.style.cssText = 'position:fixed;left:8px;top:60px;z-index:999;background:#000a;color:#fff;font:11px monospace;padding:6px;border-radius:6px;white-space:pre'; document.documentElement.appendChild(d); }
+  d.textContent = `inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${window.visualViewport ? visualViewport.width + 'x' + visualViewport.height : '-'}\nclient ${document.documentElement.clientWidth}x${document.documentElement.clientHeight}\nstandalone ${navigator.standalone}`;
+}, 500);
 (() => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
