@@ -231,6 +231,16 @@
   .dk-end-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 14px; }
   .dk-end-btns button { height: 50px; border: 0; border-radius: 25px; background: #F1EDE9; font: inherit; font-size: 15px; font-weight: 500; color: #4B403B; cursor: pointer; }
   .dk-end-btns button.pri { background: #FF8A4C; color: #fff; font-weight: 600; } .dk-end-btns button:active { transform: scale(.97); }
+
+  .cr { position: absolute; left: 0; top: 202px; width: 402px; height: 244px; z-index: 6; touch-action: pan-y; }
+  .cr-card { position: absolute; left: 45px; top: 0; width: 313px; height: 244px; border-radius: 25px; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 18px 36px rgba(90,60,40,.14); will-change: transform; cursor: pointer; font-family: 'PretendardApp', sans-serif; color: #fff; letter-spacing: -0.02em; }
+  .cr-fade { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(to bottom, rgba(60,45,40,.25) 0%, rgba(60,45,40,0) 32%, rgba(255,255,255,0) 52%, rgba(225,220,216,.85) 100%); }
+  .cr-top { position: absolute; left: 16px; top: 18px; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; }
+  .cr-go { position: absolute; right: 14px; top: 16px; width: 33px; height: 33px; border-radius: 11px; background: rgba(60,45,40,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: grid; place-items: center; }
+  .cr-bot { position: absolute; left: 16px; bottom: 16px; } .cr-bot small { display: block; font-size: 12.5px; font-weight: 600; opacity: .9; margin-bottom: 2px; }
+  .cr-bot b { font-size: 54px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; } .cr-bot u { text-decoration: none; font-size: 17px; margin-left: 5px; opacity: .8; }
+  .cr-card:not(.front) .cr-top, .cr-card:not(.front) .cr-go, .cr-card:not(.front) .cr-bot { opacity: 0; transition: opacity .3s; }
+  .cr-card.front .cr-top, .cr-card.front .cr-go, .cr-card.front .cr-bot { opacity: 1; transition: opacity .4s .1s; }
 </style>
 </head>
 <body>
@@ -308,8 +318,7 @@ const SCREENS = {
             [13,604,377,84, () => go('06a','up')] ] },
   '06a': { img: 's06a', hot: [ [13,66,38,38, () => back(), 'round'], [13,712,377,56, () => go('06b','push', true)] ] },
   '06b': { img: 's06b', hot: [ [13,66,38,38, () => goTo('05','back'), 'round'] ] },
-  '08':  { img: 's08', tab: 'care', layers: 'qcard', hot: [
-            [45,202,313,244, () => expandCard()],
+  '08':  { img: 's08', tab: 'care', carousel: true, hot: [
             [13,462,183,168, () => go('09','push')], [207,462,182,168, () => go('10','push')],
             [13,646,377,127, () => go('11a','push')], [318,104,72,72, () => go('11b','push')] ] },
   'Q':   { img: 'sQ', hot: [ [13,66,38,38, () => back(), 'round'],
@@ -656,6 +665,44 @@ function resetDeck(id) { const st = deckState[id]; if (!st) return; if (st.flipp
 
 buildDeck('Q'); buildDeck('15');
 
+/* ---------- 진료 탭 카드 캐러셀: drag sideways, tap the front card to open ---------- */
+const CAR = [
+  { img:'cr2', icon:'cal', label:'다음 외래', sub:'5월 28일 목요일', num:'10:30', unit:'오전', go: () => go('10','push') },
+  { img:'cr1', icon:'q', label:'질문카드 확인', sub:'준비된 카드', num:'3', unit:'장', go: () => expandCard() },
+  { img:'cr3', icon:'ans', label:'지난 진료 답변', sub:'두드러기 · 무호흡 외', num:'9', unit:'개', go: () => go('AN','push') },
+];
+const CAR_IC = {
+  q: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.2-.8.6-.8 1.1v.4M12 14.6v.1" stroke-linecap="round"/></svg>',
+  cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  ans: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7l4 4V19a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M9.5 12h5M9.5 15.5h3.5"/></svg>' };
+const ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M4 10 10 4M5 4h5v5"/></svg>';
+function buildCarousel() {
+  const scr = el['08'], S = SCREENS['08'];
+  const wrap = mk('div', 'cr', scr);
+  const cards = CAR.map((c, i) => { const n = mk('div', 'cr-card', wrap); n.style.backgroundImage = `url(${IMG(c.img)})`;
+    n.innerHTML = `<i class="cr-fade"></i><div class="cr-top">${CAR_IC[c.icon]}<span>${c.label}</span></div><span class="cr-go">${ARROW}</span>
+      <div class="cr-bot"><small>${c.sub}</small><div><b>${c.num}</b><u>${c.unit}</u></div></div>`; return n; });
+  const st = S.car = { wrap, cards, pos: 1, idx: 1 };
+  const STEP = 304, render = (p, anim) => cards.forEach((n, i) => { const o = i - p, ao = Math.min(1, Math.abs(o));
+    n.style.transition = anim ? `transform .55s ${EASE.settle}, filter .55s` : 'none';
+    n.style.transform = `translateX(${o * STEP}px) scale(${1 - .14 * ao})`; n.style.zIndex = 10 - Math.round(Math.abs(o) * 2);
+    n.classList.toggle('front', Math.abs(o) < .5); });
+  st.render = render; render(1, false);
+  let sx = 0, dx = 0, down = false, t0 = 0;
+  wrap.addEventListener('pointerdown', e => { if (busy) return; down = true; sx = e.clientX; dx = 0; t0 = performance.now(); wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e => { if (!down) return; dx = (e.clientX - sx) / deviceScale();
+    let p = st.idx - dx / STEP; if (p < 0) p = p / 3; if (p > CAR.length - 1) p = CAR.length - 1 + (p - CAR.length + 1) / 3; render(p, false); });
+  wrap.addEventListener('pointerup', e => { if (!down) return; down = false; const v = dx / Math.max(1, performance.now() - t0);
+    if (Math.abs(dx) < 6) { // tap
+      const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left) / deviceScale();
+      if (x < 45 && st.idx > 0) st.idx--; else if (x > 358 && st.idx < CAR.length - 1) st.idx++;
+      else { ripple(e); render(st.idx, true); CAR[st.idx].go(); return; }
+    } else { let t = Math.round(st.idx - dx / STEP); if ((Math.abs(v) > .35 && Math.abs(dx) > 25) || Math.abs(dx) > 60) t = st.idx - Math.sign(dx); st.idx = Math.max(0, Math.min(CAR.length - 1, t)); }
+    render(st.idx, true); });
+  wrap.addEventListener('pointercancel', () => { down = false; render(st.idx, true); });
+}
+buildCarousel();
+
 /* ---------- touch ripple ---------- */
 function ripple(e) {
   const r = device.getBoundingClientRect(), s = r.width / W;
@@ -722,19 +769,18 @@ async function switchTab(tab) {
 /* ---------- M1: 08 → 질문카드 card expand (from 「모션/진료 카드가 질문카드로 v2」) ---------- */
 async function expandCard() {
   busy = true; stack.push({ id:'08', kind:'fade' });
-  const A = el['08'], q = SCREENS['08'].qEl, Q = el['Q'];
-  // pull the card above the screen so it can grow freely
-  const card = q.cloneNode(true); card.style.zIndex = 5; device.appendChild(card); q.style.visibility = 'hidden';
-  const img = card.querySelector('img');
-  await anim(card, [{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}], { duration: 220, easing: EASE.press });
+  const A = el['08'], Q = el['Q'], st = SCREENS['08'].car, src = st.cards[st.idx];
+  resetDeck('Q');
+  const card = mk('div', 'fx', device, { left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px', overflow:'hidden', zIndex:5,
+    backgroundImage: src.style.backgroundImage, backgroundSize:'cover', backgroundPosition:'center', boxShadow:'0 20px 40px rgba(90,60,40,.18)' });
+  src.style.visibility = 'hidden';
   show('Q'); z('08',1); Q.style.zIndex = 6; Q.style.opacity = 0;
   const T = 620;
   anim(A, [{transform:'scale(1)', opacity:1},{transform:'scale(.95)', opacity:0}], { duration: T, easing: EASE.open });
-  anim(card, [{left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px'},{left:'13px', top:'203px', width:'377px', height:'440px', borderRadius:'31.4px'}], { duration: T, easing: EASE.open });
-  anim(img, [{transform:'translate(0,0) scale(1)'},{transform:'translate(14px,84px) scale(1.7)'}], { duration: T, easing: EASE.open });
+  anim(card, [{left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px'},{left:'13px', top:'203px', width:'377px', height:'440px', borderRadius:'32px'}], { duration: T, easing: EASE.open });
   await new Promise(r => setTimeout(r, T*0.55));
   await anim(Q, [{opacity:0},{opacity:1}], { duration: 360, easing: EASE.settle });
-  card.remove(); q.style.visibility = ''; Q.style.opacity = '';
+  card.remove(); src.style.visibility = ''; Q.style.opacity = '';
   settle('Q');
 }
 
@@ -871,7 +917,7 @@ async function sync() {
 
 /* ---------- swipes: left-edge swipe goes back · swipe sideways between the three tabs ---------- */
 (() => { let sx, sy, ok = false;
-  device.addEventListener('pointerdown', e => { ok = !e.target.closest('.dk, .v-sheet'); const r = device.getBoundingClientRect(), k = r.width / W;
+  device.addEventListener('pointerdown', e => { ok = !e.target.closest('.dk, .v-sheet, .cr'); const r = device.getBoundingClientRect(), k = r.width / W;
     sx = (e.clientX - r.left) / k; sy = (e.clientY - r.top) / k; }, true);
   device.addEventListener('pointerup', e => { if (!ok || busy) return; ok = false; const r = device.getBoundingClientRect(), k = r.width / W;
     const dx = (e.clientX - r.left) / k - sx, dy = (e.clientY - r.top) / k - sy;
@@ -884,7 +930,7 @@ async function sync() {
 })();
 
 /* ---------- boot: preload every image, then fade in the home screen ---------- */
-const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).filter(Boolean).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced','th1','th2','th3','logo','qc1','qc2','qc3','qc4','case1','case2','case3','m0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11']))];
+const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).filter(Boolean).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced','th1','th2','th3','logo','qc1','qc2','qc3','qc4','cr1','cr2','cr3','case1','case2','case3','m0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11']))];
 Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); })).concat([400,500,600,700].map(w => document.fonts.load(`${w} 16px PretendardApp`, '가나').catch(() => {})))).then(() => {
   for (const k of ALL) { try { const i = new Image(); i.src = IMG(k); const c = document.createElement('canvas'); c.width = 1; c.height = 1;
     const x = c.getContext('2d'); x.drawImage(i, 10, 125, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
