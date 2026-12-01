@@ -222,6 +222,15 @@
   .m2-cap { position: absolute; left: 0; right: 0; top: 796px; text-align: center; font-family: 'PretendardApp', sans-serif; font-size: 13px; line-height: 17px; color: rgba(75,64,59,.45); letter-spacing: -0.03em; }
   .m2-cap span { position: absolute; left: 0; right: 0; transition: opacity .5s; } .m2-cap .b { opacity: 0; }
   .found .m2-cap .a { opacity: 0; } .found .m2-cap .b { opacity: 1; }
+
+  .dk-dots { transition: opacity .3s; } .dk-dots i.done { background: rgba(255,138,76,.45); }
+  .dk-end { position: absolute; z-index: 7; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 40px 28px 30px; border-radius: 32px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 24px 50px rgba(120,80,50,.12); font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.02em; opacity: 0; transform: translateY(16px) scale(.97); pointer-events: none; transition: opacity .5s cubic-bezier(.16,1,.3,1) .15s, transform .7s cubic-bezier(.16,1,.3,1) .15s; }
+  .dk-end.show { opacity: 1; transform: none; pointer-events: auto; }
+  .dk-end-ic { width: 56px; height: 56px; border-radius: 20px; background: #FFF1E8; color: #FF8A4C; display: grid; place-items: center; margin-bottom: 4px; } .dk-end-ic svg { width: 30px; height: 30px; }
+  .dk-end b { font-size: 21px; font-weight: 600; } .dk-end p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(75,64,59,.55); }
+  .dk-end-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 14px; }
+  .dk-end-btns button { height: 50px; border: 0; border-radius: 25px; background: #F1EDE9; font: inherit; font-size: 15px; font-weight: 500; color: #4B403B; cursor: pointer; }
+  .dk-end-btns button.pri { background: #FF8A4C; color: #fff; font-weight: 600; } .dk-end-btns button:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -304,8 +313,8 @@ const SCREENS = {
             [13,462,183,168, () => go('09','push')], [207,462,182,168, () => go('10','push')],
             [13,646,377,127, () => go('11a','push')], [318,104,72,72, () => go('11b','push')] ] },
   'Q':   { img: 'sQ', hot: [ [13,66,38,38, () => back(), 'round'],
-            [105,636,48,48, () => fling('Q',-1), 'round'], [173,636,48,48, () => fling('Q',-1, () => toast('다음 진료 때 다시 보여드릴게요')), 'round'],
-            [241,632,56,56, () => fling('Q',1, () => toast('외래 질문 목록에 담았어요')), 'round'] ] },
+            [105,636,48,48, () => fling('Q',-1), 'round'], [173,636,48,48, () => fling('Q',-1, () => toast('다음 진료 때 다시 보여드릴게요'), 'later'), 'round'],
+            [241,632,56,56, () => fling('Q',1, () => toast('외래 질문 목록에 담았어요'), 'ask'), 'round'] ] },
   '09':  { img: 's09', tab: 'care', scroll: 965, hot: [ [13,66,38,38, () => back(), 'round'] ] },
   '10':  { img: 's10', hot: [ [24,66,38,38, () => back(), 'round'] ] },
   '11a': { img: 's11a', scroll: 952, hot: [ [13,66,38,38, () => goTo('08','back'), 'round'], [73,208,62,33, () => swap('11b')] ] },
@@ -320,7 +329,7 @@ const SCREENS = {
   '14b': { img: 's14b', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'] ] },
   '14c': { img: 's14c', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'], [93,250,220,300, () => { stopAuto(); go('15','fade'); }] ] },
   '15':  { img: 's15', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
-            [145,615,48,48, () => fling('15',-1), 'round'], [213,611,56,56, () => fling('15',1, () => go('Q','push')), 'round'] ] },
+            [145,615,48,48, () => fling('15',-1), 'round'], [213,611,56,56, () => fling('15',1, () => toast('질문카드로 보냈어요'), 'ask'), 'round'] ] },
   '16':  { img: 's16', card: 'card16', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
             [13,198,377,400, () => flip('15')], [145,615,48,48, () => goTo('13','back'), 'round'], [213,611,56,56, () => go('Q','push'), 'round'] ] },
 };
@@ -549,6 +558,9 @@ const DECKS = {
       { img:'qc3', date:'5월 27일', q:'<b>낮잠이 2시간을</b><br>넘으면 깨워야 하나요?' },
       { img:'qc4', date:'5월 26일', q:'<b>밤에 갑자기</b> 울며<br>깨는 일이 잦아요', shade:true },
     ],
+    end: t => `<div class="dk-end-ic">${ICON.done}</div><b>질문카드를 모두 정리했어요</b>
+      <p>외래에서 물어볼 질문 ${t.ask}개 · 다음 진료로 ${t.later}개 · 넘긴 카드 ${t.skip}개</p>
+      <div class="dk-end-btns"><button data-end="care" class="pri">진료 탭으로</button><button data-end="again">처음부터 다시 보기</button></div>`,
     render: c => `<div class="dk-face dk-q" style="background-image:url(${IMG(c.img)})">${c.shade ? '<i class="dk-shade"></i>' : ''}
       <span class="dk-chip"><i></i>다이얼 기록 · ${c.date}</span><span class="dk-heart">${HEART}</span><p class="dk-qt">${c.q}</p></div>` },
   '15': { box: [13,198,377,426], dotsY: 730, depth: [[11,-34.5,.936,-3],[-9,-60,.88,3]],
@@ -560,6 +572,9 @@ const DECKS = {
       { img:'case3', sim:'60% 유사', meta:'교정월령 3개월 · 퇴원 6주', t:'<b>팔에 생긴 동그란 반점</b>을<br>외래에서 확인받았어요',
         back:{ tags:['팔 안쪽','동그란 반점'], age:'3개월', when:'목욕 후', born:['35주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>출생 주수와 피부 반응</b>이<br>서아와 비슷해요' } },
     ],
+    end: t => `<div class="dk-end-ic">${ICON.done}</div><b>비슷한 사례를 모두 봤어요</b>
+      <p>질문카드로 보낸 사례 ${t.ask}개 · 넘긴 사례 ${t.skip}개</p>
+      <div class="dk-end-btns"><button data-end="q" class="pri">질문 카드 보기</button><button data-end="again">처음부터 다시 보기</button></div>`,
     render: c => `<div class="dk-face dk-case"><div class="dk-photo" style="background-image:url(${IMG(c.img)})">
         <span class="dk-chip"><i></i>부모 경험 사례</span><span class="dk-heart">${HEART}</span></div>
         <div class="dk-row"><span class="dk-sim">${c.sim}</span><span class="dk-meta">${c.meta}</span></div><p class="dk-ct">${c.t}</p></div>
@@ -579,11 +594,14 @@ function buildDeck(id) {
   const wrap = mk('div', 'dk', scr, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' });
   const cards = D.cards.map((c, i) => { const n = mk('div', 'dk-card', wrap); n.innerHTML = `<div class="dk-inner">${D.render(c)}</div>`; n.dataset.i = i; return n; });
   const dots = mk('div', 'dk-dots', scr, { top: D.dotsY+'px' }); D.cards.forEach(() => mk('i', '', dots));
-  const st = deckState[id] = { D, wrap, cards, dots, idx: 0, flipped: false, moving: false };
+  const end = mk('div', 'dk-end', scr, { left:x+'px', top:(y+40)+'px', width:w+'px' });
+  end.addEventListener('click', e => { const b = e.target.closest('[data-end]'); if (!b) return; ripple(e);
+    const a = b.dataset.end; if (a === 'again') restartDeck(id); else if (a === 'care') switchTab('care'); else if (a === 'q') go('Q','push'); else if (a === 'back') back(); });
+  const st = deckState[id] = { D, wrap, cards, dots, end, idx: 0, flipped: false, moving: false, tally: { skip:0, later:0, ask:0 } };
   layoutDeck(id, false);
   // drag to swipe
   let sx = 0, sy = 0, dx = 0, drag = false, t0 = 0;
-  wrap.addEventListener('pointerdown', e => { if (busy || st.moving) return; drag = true; sx = e.clientX; sy = e.clientY; dx = 0; t0 = performance.now(); wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointerdown', e => { if (busy || st.moving || st.idx >= st.cards.length) return; drag = true; sx = e.clientX; sy = e.clientY; dx = 0; t0 = performance.now(); wrap.setPointerCapture(e.pointerId); });
   wrap.addEventListener('pointermove', e => { if (!drag) return; const k = deviceScale(); dx = (e.clientX - sx) / k; const dy = (e.clientY - sy) / k;
     if (Math.abs(dx) < 4) return; const f = front(st); f.style.transition = 'none';
     f.style.transform = `translate(${dx}px, ${dy * .15}px) rotate(${dx * .045}deg)`;
@@ -595,35 +613,39 @@ function buildDeck(id) {
   wrap.addEventListener('pointercancel', () => { drag = false; layoutDeck(id, true); });
 }
 const deviceScale = () => device.getBoundingClientRect().width / W;
-const front = st => st.cards[st.idx];
-function slot(st, n) { return (+n.dataset.i - st.idx + st.cards.length) % st.cards.length; }
-function peek(st, p, animate) { st.cards.forEach(n => { const s = slot(st, n); if (s === 0) return; const d = st.D.depth[s-1]; if (!d) return;
+const front = st => st.cards[Math.min(st.idx, st.cards.length - 1)];
+function slot(st, n) { return +n.dataset.i - st.idx; } // < 0 means the card has been put away
+function peek(st, p, animate) { st.cards.forEach(n => { const s = slot(st, n); if (s <= 0) return; const d = st.D.depth[s-1]; if (!d) return;
   const dn = s === 1 ? [0,0,1,0] : st.D.depth[s-2]; const lerp = (a,b) => a + (b-a) * p;
   n.style.transition = animate ? `transform .5s ${EASE.settle}` : 'none';
   n.style.transform = `translate(${lerp(d[0],dn[0])}px, ${lerp(d[1],dn[1])}px) scale(${lerp(d[2],dn[2])}) rotate(${lerp(d[3],dn[3])}deg)`; }); }
 function layoutDeck(id, animate) {
   const st = deckState[id];
   st.cards.forEach(n => { const s = slot(st, n), d = st.D.depth[s-1];
+    if (s < 0) { n.style.display = 'none'; return; } n.style.display = '';
     n.style.transition = animate ? `transform .62s ${EASE.open}, opacity .4s ${EASE.smooth}` : 'none';
     n.style.zIndex = 10 - s; n.style.opacity = s <= st.D.depth.length ? 1 : 0; n.style.pointerEvents = s === 0 ? 'auto' : 'none';
     n.style.transform = s === 0 ? '' : d ? `translate(${d[0]}px, ${d[1]}px) scale(${d[2]}) rotate(${d[3]}deg)` : 'translate(0,-100px) scale(.75)'; });
-  [...st.dots.children].forEach((d, i) => d.classList.toggle('on', i === st.idx));
+  [...st.dots.children].forEach((d, i) => { d.classList.toggle('on', i === st.idx); d.classList.toggle('done', i < st.idx); });
+  const done = st.idx >= st.cards.length; st.dots.style.opacity = done ? 0 : 1;
+  st.end.classList.toggle('show', done); if (done) st.end.innerHTML = st.D.end(st.tally);
 }
-async function fling(id, dir, after) {
-  const st = deckState[id]; if (st.moving) return; st.moving = true;
+async function fling(id, dir, after, kind) {
+  const st = deckState[id]; if (st.moving || st.idx >= st.cards.length) return; st.moving = true;
   if (st.flipped) await tapCard(id);
   const f = front(st); f.style.transition = `transform .42s ${EASE.in}, opacity .42s ${EASE.in}`;
   f.style.transform = `translate(${dir * 470}px, 30px) rotate(${dir * 18}deg)`; f.style.opacity = 0;
+  st.tally[kind || (dir < 0 ? 'skip' : 'ask')]++;
   await new Promise(r => setTimeout(r, 300));
-  st.idx = (st.idx + 1) % st.cards.length;
-  const s = slot(st, f), d = st.D.depth[s-1]; f.style.transition = 'none'; f.style.opacity = 0;
-  f.style.transform = d ? `translate(${d[0]}px, ${d[1]}px) scale(${d[2]}) rotate(${d[3]}deg)` : 'translate(0,-100px) scale(.75)'; void f.offsetWidth;
+  st.idx++;               // the card is put away for good — no endless loop
   layoutDeck(id, true);
-  // the card that left comes back quietly at the bottom of the stack
   setTimeout(() => { st.moving = false; if (after) after(); }, 420);
 }
+function restartDeck(id) { const st = deckState[id]; st.idx = 0; st.tally = { skip:0, later:0, ask:0 };
+  st.cards.forEach((n, i) => { n.style.transition = 'none'; n.style.opacity = 0; n.style.display = ''; n.style.transform = 'translateY(40px) scale(.92)'; });
+  void st.wrap.offsetWidth; layoutDeck(id, true); }
 async function tapCard(id) {
-  const st = deckState[id]; if (!st.D.cards[0].back) return;
+  const st = deckState[id]; if (!st.D.cards[0].back || st.idx >= st.cards.length) return;
   const inner = front(st).querySelector('.dk-inner'), to = st.flipped ? 0 : 180, from = st.flipped ? 180 : 0;
   st.flipped = !st.flipped;
   const a = inner.animate([{ transform:`rotateY(${from}deg) scale(1)` }, { transform:`rotateY(${(from+to)/2}deg) scale(.93)`, offset:.5 }, { transform:`rotateY(${to}deg) scale(1)` }],
