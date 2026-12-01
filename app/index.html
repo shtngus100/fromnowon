@@ -52,6 +52,89 @@
   @keyframes breathe { from { transform: scale(.85); opacity: .7 } to { transform: scale(1.05); opacity: 1 } }
   #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; color: #9a9088; letter-spacing: -.2px; white-space: nowrap; }
   body.bare #hint { display: none; }
+
+  @font-face { font-family: 'PretendardApp'; font-weight: 400; font-display: block; src: url(fonts/P-400.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 500; font-display: block; src: url(fonts/P-500.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 600; font-display: block; src: url(fonts/P-600.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 700; font-display: block; src: url(fonts/P-700.woff2) format('woff2'); }
+  .ttx { position: absolute; font-family: 'PretendardApp', Pretendard, sans-serif; white-space: pre; pointer-events: none; -webkit-font-smoothing: antialiased; }
+  .v { font-family: 'PretendardApp', Pretendard, sans-serif; color: #4B403B; -webkit-font-smoothing: antialiased; letter-spacing: -0.03em; }
+  .v button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+  .v-back { position: absolute; left: 13px; top: 66px; width: 38px; height: 38px; border-radius: 14px; background: rgba(255,255,255,.72); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(90,60,40,.06); z-index: 2; }
+  .v-back:active { transform: scale(.94); }
+  .v-title { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 18px; line-height: 22.7px; font-weight: 600; }
+  .v-head { position: absolute; left: 13px; top: 111px; }
+  .v-sub { font-size: 15px; line-height: 18.9px; color: rgba(75,64,59,.45); }
+  .v-h1 { margin-top: 5px; font-size: 27px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em; }
+  .v-title ~ .v-head { top: 125px; }
+  .v-body { position: absolute; left: 13px; right: 13px; top: 214px; bottom: 0; }
+  .v .card { background: #fff; border-radius: 26px; box-shadow: 0 10px 30px rgba(90,60,40,.06); }
+  .v-chips { display: flex; gap: 8px; margin-bottom: 14px; }
+  .v-chips span, .v-legend span, .v-day-r span { display: inline-flex; align-items: center; gap: 6px; }
+  .v-chips span { height: 34px; padding: 0 14px; border-radius: 17px; background: #fff; font-size: 14px; color: rgba(75,64,59,.7); box-shadow: 0 6px 16px rgba(90,60,40,.05); }
+  .v-chips b { color: #4B403B; font-weight: 600; }
+  .v i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; font-style: normal; }
+  .v-tl { padding: 8px 20px; }
+  .v-tl-row { position: relative; display: flex; align-items: center; height: 52px; font-size: 15px; }
+  .v-tl-time { width: 50px; font-size: 13.5px; color: rgba(75,64,59,.45); font-variant-numeric: tabular-nums; }
+  .v-tl-dot { width: 30px; height: 30px; border-radius: 11px; background: #F7F4F1; display: grid; place-items: center; margin-right: 12px; }
+  .v-tl-dot svg { width: 17px; height: 17px; }
+  .v-tl-name { flex: 1; font-weight: 500; }
+  .v-tl-val { color: rgba(75,64,59,.6); font-size: 14.5px; }
+  .v-tl-row em { position: absolute; left: 50px; right: 0; bottom: 0; height: 1px; background: #F2EEEA; }
+  .v-seg { display: inline-flex; padding: 4px; border-radius: 22px; background: #fff; box-shadow: 0 6px 16px rgba(90,60,40,.05); margin-bottom: 14px; }
+  .v-seg span { padding: 8px 18px; border-radius: 18px; font-size: 14px; color: rgba(75,64,59,.5); }
+  .v-seg span.on { background: #FF8A4C; color: #fff; font-weight: 600; }
+  .v-chart { padding: 18px 16px 14px; }
+  .v-chart .ax { font-size: 10.5px; fill: rgba(75,64,59,.4); font-family: 'PretendardApp', sans-serif; }
+  .v-legend { display: flex; gap: 14px; padding: 6px 4px 0; font-size: 12.5px; color: rgba(75,64,59,.6); }
+  .v-row2 { display: flex; gap: 11px; margin-top: 12px; }
+  .v-stat { flex: 1; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .v-stat small, .v-bars-top small { font-size: 13.5px; color: rgba(75,64,59,.5); }
+  .v-stat b, .v-bars-top b { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
+  .v-stat u, .v-bars-top u { text-decoration: none; font-size: 15px; color: rgba(75,64,59,.45); margin-left: 3px; font-weight: 400; }
+  .v-stat em { font-style: normal; font-size: 12.5px; color: #F08A50; }
+  .v-note { margin: 14px 4px 0; font-size: 12.5px; color: rgba(75,64,59,.4); }
+  .v-bars { padding: 18px 20px 14px; margin-bottom: 12px; }
+  .v-bars-top { display: flex; flex-direction: column; gap: 2px; }
+  .v-bars-plot { position: relative; height: 110px; display: flex; align-items: flex-end; gap: 9px; margin-top: 10px; }
+  .v-bars-plot i { flex: 1; width: auto; border-radius: 6px; background: #FCD9C4; }
+  .v-bars-plot hr { position: absolute; left: 0; right: 0; bottom: 87px; margin: 0; border: 0; border-top: 1.5px dashed rgba(240,138,80,.5); }
+  .v-bars-x { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: rgba(75,64,59,.4); }
+  .v-day { padding: 15px 20px; margin-bottom: 9px; border-radius: 22px !important; }
+  .v-day-d { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; }
+  .v-day-r { display: flex; gap: 16px; font-size: 13.5px; color: rgba(75,64,59,.65); }
+  .v-qa { padding: 16px 18px 16px; margin-bottom: 11px; }
+  .v-qa-top { display: flex; gap: 12px; align-items: flex-start; }
+  .v-qa-top img { width: 58px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; }
+  .v-tag { display: inline-block; padding: 3px 9px; border-radius: 10px; background: #FFEDE3; color: #F07E3F; font-size: 12px; font-weight: 600; }
+  .v-q { margin: 6px 0 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  .v-a { margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: #F8F5F2; font-size: 13.5px; line-height: 1.55; color: rgba(75,64,59,.8); }
+  .v-a b { display: block; font-size: 12px; color: #F08A50; margin-bottom: 3px; font-weight: 600; }
+  .v-prof { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+  .v-prof img { width: 52px; height: 52px; object-fit: contain; padding: 9px; border-radius: 18px; background: #FFF3EB; }
+  .v-prof div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .v-prof b { font-size: 18px; font-weight: 600; } .v-prof small { font-size: 13.5px; color: rgba(75,64,59,.5); }
+  .v-grp { margin: 20px 6px 8px; font-size: 13.5px; color: rgba(75,64,59,.45); }
+  .v-list { padding: 4px 20px; }
+  .v-li { display: flex; align-items: center; gap: 10px; height: 52px; font-size: 15px; border-bottom: 1px solid #F2EEEA; }
+  .v-li:last-child { border-bottom: 0; }
+  .v-li span { margin-left: auto; font-size: 14px; color: rgba(75,64,59,.45); }
+  .v-li span + svg { margin-left: 2px; }
+  .v-li > svg:only-of-type { margin-left: auto; }
+  .v-ok { color: #F08A50 !important; display: inline-flex; align-items: center; gap: 6px; } .v-ok i { background: #FF8A4C; }
+  .v .v-tg { margin-left: auto; width: 46px; height: 28px; border-radius: 14px; background: #E8E3DF; position: relative; transition: background .25s var(--ease-smooth); }
+  .v .v-tg::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .3s var(--ease-settle); }
+  .v .v-tg.on { background: #FF8A4C; } .v .v-tg.on::after { transform: translateX(18px); }
+  .v-sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 12px 20px 26px; border-radius: 34px; background: #FBFAF8; box-shadow: 0 -10px 40px rgba(80,50,30,.12); font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.03em; }
+  .v-handle { display: block; width: 40px; height: 5px; border-radius: 3px; background: #DDD6D0; margin: 0 auto 16px; }
+  .v-sheet-t { font-size: 20px; font-weight: 600; } .v-sheet-s { margin-top: 4px; font-size: 13.5px; color: rgba(75,64,59,.45); }
+  .v-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .v-grid button { height: 92px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 6px 16px rgba(90,60,40,.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 14px; color: #4B403B; cursor: pointer; transition: transform .18s var(--ease-press); }
+  .v-grid button:active { transform: scale(.96); }
+  .v-grid span { width: 40px; height: 40px; border-radius: 14px; background: #FFF1E8; color: #FF8A4C; display: grid; place-items: center; } .v-grid svg { width: 22px; height: 22px; }
+  .v-toast { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); padding: 12px 18px; border-radius: 18px; background: rgba(60,45,38,.88); color: #fff; font-family: 'PretendardApp', sans-serif; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; z-index: 80; pointer-events: none; }
+  .v-draw { stroke-dasharray: 400; animation: vdraw 1.1s var(--ease-open) .25s both; } @keyframes vdraw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
 </style>
 </head>
 <body>
@@ -80,7 +163,7 @@ function fit() {
   const stage = document.getElementById('stage');
   if (bare) {
     // phone: fill the width edge to edge; the real OS status bar sits over the empty top band
-    const s = standalone ? Math.min(vw / W, vh / (H - 46)) : Math.min(vw / W, vh / H * 1.04); // standalone: hide the empty status-bar band, keep a little air above the header
+    const s = standalone ? vw / W : Math.min(vw / W, vh / H * 1.04); // standalone: always edge to edge; the empty status-bar band slides under the real status bar
     const top = Math.max(0, (vh - H * s) / 2);
     stage.style.transformOrigin = 'top left';
     stage.style.position = 'fixed';
@@ -150,6 +233,168 @@ const SCREENS = {
             [13,198,377,400, () => flip('15')], [145,615,48,48, () => goTo('13','back'), 'round'], [213,611,56,56, () => go('Q','push'), 'round'] ] },
 };
 const HUB = { home: '01', care: '08', explore: '13' };
+const TEXTS = {"01": [[13, 111, 183, "서아의 오늘", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 135, 183, "수유 간격이\n안정적이에요", 27, "SemiBold", 115, 2, "rgb(75,64,59)", "left"]], "04": [[0, 80, 402, "기록 캘린더", 18, "Medium", 126, -3, "rgb(40,40,40)", "center"]], "05": [[0, 80, 402, "자료 아카이브", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 143, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 143, "12개 보관중", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "06a": [[0, 80, 402, "문서 스캔", 18, "Medium", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 220, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 284, "이렇게 정리할까요?", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "06b": [[0, 80, 402, "스캔한 서류", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 220, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 284, "12장", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "08": [[13, 111, 280, "다음 외래 진료까지", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [13, 135, 280, "3일 남았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "09": [[13, 120, 377, "5월 28일 외래 전 리포트", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 144, 377, "최근 기록 요약", 30, "SemiBold", 126, 2, "rgb(75,64,59)", "left"]], "10": [[14, 125, 349, "5월 28일 외래까지 D-3", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "2개만 더 준비하면 돼요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "11a": [[0, 80, 402, "진료 후 기록", 18, "SemiBold", 130, -1, "rgb(75,64,59)", "center"], [14, 125, 349, "이번 달 외래 3번", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "질문 9개에 답을 받았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "11b": [[0, 80, 402, "진료 후 기록", 18, "SemiBold", 130, -1, "rgb(75,64,59)", "center"], [14, 125, 349, "이번 달 외래 3번", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "질문 9개에 답을 받았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "13": [[13, 111, 220, "다이얼로 찍은 기록으로", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 135, 284, "무엇이 궁금하세요?", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "Q": [[0, 80, 402, "질문 카드", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "4장의 질문카드가 있어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]], "15": [[0, 80, 402, "비슷한 사례", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "3개의 사례를 찾았어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]], "16": [[0, 80, 402, "비슷한 사례", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "3개의 사례를 찾았어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]]};
+for (const k in TEXTS) if (SCREENS[k]) SCREENS[k].texts = TEXTS[k];
+/* ---------- coded screens (same visual language as the Figma screens) ---------- */
+const ICON = {
+  back: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="#3F3431" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev: '<svg width="9" height="14" viewBox="0 0 9 14" fill="none"><path d="m1.5 1.5 5.5 5.5-5.5 5.5" stroke="#C9C2BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  feed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6M10 2.5v2.2M14 2.5v2.2M8.2 7.5h7.6M8 7.5c0-1.6 1.6-2.8 4-2.8s4 1.2 4 2.8v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M8 12h3M8 15.5h3"/></svg>',
+  sleep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M15 4h4l-4 4.5h4"/></svg>',
+  med: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/></svg>',
+  diaper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6h17l-1.5 4.5c-1.3 3.8-3.8 6.5-7 7.5-3.2-1-5.7-3.7-7-7.5z"/><path d="M8 6v2.5M16 6v2.5"/></svg>',
+  bath: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18v1.5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M6 12V6.5a2 2 0 0 1 3.6-1.2M15 7.5v2M18 6v2M16.5 3.5v1.5"/></svg>',
+  voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+};
+const C = { feed:'#FF8A4C', sleep:'#6FA8F5', med:'#FFB86B' };
+const head = (title, sub, h1) => `
+  <button class="v-back" data-act="back" aria-label="뒤로">${ICON.back}</button>
+  ${title ? `<div class="v-title">${title}</div>` : ''}
+  ${h1 ? `<div class="v-head"><div class="v-sub">${sub}</div><div class="v-h1">${h1}</div></div>` : ''}`;
+
+/* T · 오늘 누적 타임라인 */
+const TL = [
+  ['06:10','feed','수유','120ml'], ['07:30','sleep','수면','1시간 40분'], ['09:00','med','투약','철분제'],
+  ['10:20','feed','수유','110ml'], ['12:05','sleep','낮잠','2시간'], ['13:30','feed','수유','130ml'],
+  ['16:00','med','투약','비타민D'], ['16:40','sleep','수면','50분'], ['18:20','feed','수유','120ml'],
+];
+const screenT = `${head('오늘 누적', '5월 24일 일요일', '오늘 9건을 기록했어요')}
+  <div class="v-body">
+    <div class="v-chips">
+      <span><i style="background:${C.feed}"></i>수유 <b>4</b></span>
+      <span><i style="background:${C.sleep}"></i>수면 <b>3</b></span>
+      <span><i style="background:${C.med}"></i>투약 <b>2</b></span>
+    </div>
+    <div class="card v-tl">
+      ${TL.map(([t,k,a,b],i) => `<div class="v-tl-row"><span class="v-tl-time">${t}</span>
+        <span class="v-tl-dot" style="color:${C[k]}">${ICON[k]}</span>
+        <span class="v-tl-name">${a}</span><span class="v-tl-val">${b}</span>${i < TL.length-1 ? '<em></em>' : ''}</div>`).join('')}
+    </div>
+  </div>`;
+
+/* G · 성장 곡선 (교정월령 기준) */
+function growthSVG() {
+  const X = m => 34 + m * 72, Y = kg => 196 - (kg - 2) * 42; // 0–4개월, 2–6kg
+  const p3  = [[0,2.3],[1,2.9],[2,3.6],[3,4.3],[4,4.9]], p97 = [[0,3.9],[1,4.9],[2,5.8],[3,6.0],[4,6.0]];
+  const p50 = [[0,3.0],[1,3.9],[2,4.6],[3,5.2],[4,5.6]];
+  const me  = [[0,2.1],[0.5,2.5],[1,2.75],[1.5,3.05],[2,3.4]];
+  const path = pts => pts.map(([m,k],i) => `${i?'L':'M'}${X(m).toFixed(1)} ${Y(k).toFixed(1)}`).join(' ');
+  const band = path(p3) + ' ' + p97.slice().reverse().map(([m,k]) => `L${X(m)} ${Y(Math.min(k,6))}`).join(' ') + ' Z';
+  return `<svg viewBox="0 0 345 222" width="345" height="222">
+    ${[2,3,4,5,6].map(k => `<line x1="34" x2="322" y1="${Y(k)}" y2="${Y(k)}" stroke="#F0ECE8"/><text x="22" y="${Y(k)+4}" class="ax" text-anchor="end">${k}</text>`).join('')}
+    ${[0,1,2,3,4].map(m => `<text x="${X(m)}" y="216" class="ax" text-anchor="middle">${m}개월</text>`).join('')}
+    <path d="${band}" fill="#FFE3D2" opacity=".55"/>
+    <path d="${path(p50)}" stroke="#F5B48E" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>
+    <path d="${path(me)}" stroke="#FF8A4C" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" class="v-draw"/>
+    ${me.map(([m,k],i) => `<circle cx="${X(m)}" cy="${Y(k)}" r="${i === me.length-1 ? 6 : 3.4}" fill="${i === me.length-1 ? '#FF8A4C' : '#fff'}" stroke="#FF8A4C" stroke-width="2"/>`).join('')}
+    <text x="${X(4)-4}" y="${Y(5.6)-8}" class="ax" text-anchor="end">중앙값</text>
+  </svg>`;
+}
+const screenG = `${head('성장 곡선', '교정월령 2개월 · 퇴원 2주', '또래 범위 안에서<br>잘 자라고 있어요')}
+  <div class="v-body" style="top:226px">
+    <div class="v-seg"><span class="on">체중</span><span>키</span><span>머리둘레</span></div>
+    <div class="card v-chart">${growthSVG()}
+      <div class="v-legend"><span><i style="background:#FF8A4C"></i>서아</span><span><i style="background:#FFE3D2"></i>또래 범위 (3–97%)</span></div>
+    </div>
+    <div class="v-row2">
+      <div class="card v-stat"><small>체중</small><b>3.4<u>kg</u></b><em>+0.4kg · 지난 외래 대비</em></div>
+      <div class="card v-stat"><small>키 · 머리둘레</small><b>52.1<u>cm</u></b><em>머리둘레 36.0cm</em></div>
+    </div>
+    <p class="v-note">34주 출생이라 교정월령 기준으로 비교해요</p>
+  </div>`;
+
+/* R · 모든 기록 데이터 */
+const BARS = [690,720,760,740,800,780,820,790,860,830,880,840];
+const screenR = `${head('모든 기록', '지난 외래 이후 12일', '기록 데이터')}
+  <div class="v-body" style="top:198px">
+    <div class="v-seg v-seg4"><span class="on">수유</span><span>수면</span><span>투약</span><span>기저귀</span></div>
+    <div class="card v-bars">
+      <div class="v-bars-top"><small>하루 평균 수유량</small><b>840<u>ml</u></b></div>
+      <div class="v-bars-plot">${BARS.map((v,i) => `<i style="height:${Math.round((v-560)/(900-560)*104)}px;${i===BARS.length-1?'background:#FF8A4C':''}"></i>`).join('')}<hr></div>
+      <div class="v-bars-x"><span>5/13</span><span>5/18</span><span>5/24</span></div>
+    </div>
+    ${[['5월 24일 일요일','840ml · 7회','9.2시간','2회'],['5월 23일 토요일','880ml · 8회','8.6시간','2회'],['5월 22일 금요일','830ml · 7회','9.0시간','1회']].map(([d,a,b,c]) => `
+    <div class="card v-day"><div class="v-day-d">${d}</div>
+      <div class="v-day-r"><span><i style="background:${C.feed}"></i>${a}</span><span><i style="background:${C.sleep}"></i>${b}</span><span><i style="background:${C.med}"></i>${c}</span></div></div>`).join('')}
+  </div>`;
+
+/* AN · 진료 답변 모아보기 */
+const QA = [
+  ['th1','무호흡','수면 중 무호흡이 3번 있었어요. 위험한 신호일까요?','20초보다 짧고 스스로 돌아오면 이른둥이에게 흔한 호흡이에요. 기록하며 지켜보고, 입술색이 변하면 바로 병원에 오세요.'],
+  ['th2','두드러기','허벅지에 붉은 두드러기가 올라왔어요.','보습을 충분히 하고 3일 정도 지켜봐 주세요. 퍼지거나 진물이 나면 사진을 찍어 다시 보여주세요.'],
+  ['th3','낮잠 2시간','낮잠이 2시간 넘게 이어져요. 깨워야 할까요?','2시간이 넘으면 깨워서 수유 간격을 지켜주세요. 밤잠이 길어지는 데 도움이 돼요.'],
+];
+const screenAN = `${head('5월 진료 답변', '5월 28일 정기 외래 · 녹음 12분', '질문 3개에 답을 받았어요')}
+  <div class="v-body" style="top:200px">
+    ${QA.map(([img,tag,q,a]) => `<div class="card v-qa">
+      <div class="v-qa-top"><img src="${IMG(img)}" alt=""><div><span class="v-tag">${tag}</span><p class="v-q">${q}</p></div></div>
+      <p class="v-a"><b>의료진 답변</b>${a}</p></div>`).join('')}
+    <p class="v-note" style="margin-top:4px">녹음에서 정리한 내용이에요. 진단이 아닌 참고 자료예요.</p>
+  </div>`;
+
+/* ST · 설정 */
+const screenST = `${head('설정')}
+  <div class="v-body" style="top:128px">
+    <div class="card v-prof"><img src="${IMG('logo')}" alt=""><div><b>서아</b><small>34주 출생 · 교정월령 2개월</small></div>${ICON.chev}</div>
+    <div class="v-grp">기기와 연동</div>
+    <div class="card v-list">
+      <div class="v-li">다이얼 기기<span class="v-ok"><i></i>연결됨</span></div>
+      <div class="v-li">다니는 병원<span>신생아 집중치료 외래</span>${ICON.chev}</div>
+      <div class="v-li">가족과 함께 보기<span>2명</span>${ICON.chev}</div>
+    </div>
+    <div class="v-grp">알림</div>
+    <div class="card v-list">
+      <div class="v-li">외래 전날 준비물 알림<button class="v-tg on" data-act="toggle"></button></div>
+      <div class="v-li">투약 시간 알림<button class="v-tg on" data-act="toggle"></button></div>
+      <div class="v-li">진료 답변 도착 알림<button class="v-tg" data-act="toggle"></button></div>
+    </div>
+    <div class="card v-list" style="margin-top:14px">
+      <div class="v-li">기록 내보내기 (PDF)${ICON.chev}</div>
+      <div class="v-li">버전<span>1.0.0</span></div>
+    </div>
+  </div>`;
+
+Object.assign(SCREENS, {
+  'T':  { html: screenT,  bg: '#F1F0EC' },
+  'G':  { html: screenG,  bg: '#F1F0EC' },
+  'R':  { html: screenR,  bg: '#F1F0EC' },
+  'AN': { html: screenAN, bg: '#F1F0EC' },
+  'ST': { html: screenST, bg: '#F1F0EC' },
+});
+// new entry points on the Figma screens (402×874 coordinates)
+SCREENS['01'].hot.push([13,555,377,226, () => go('T','up')], [352,66,38,38, () => go('ST','push'), 'round'], [355,174,36,36, () => sheet(), 'round']);
+SCREENS['04'].hot.push([40,726,150,30, () => go('G','push')]);
+SCREENS['09'].hot.push([13,196,377,186, () => go('R','push')], [13,726,377,64, () => go('R','push')], [13,805,377,60, () => go('G','push')]);
+SCREENS['11a'].hot.push([13,252,377,215, () => go('AN','push')], [13,480,377,212, () => go('AN','push')]);
+SCREENS['06a'].hot.push([13,778,377,48, () => back()]);
+SCREENS['10'].hot.push([302,648,44,26, () => go('Q','push')], [302,586,44,26, () => toast('진료 전날 다시 알려드릴게요')]);
+SCREENS['13'].hot.push([252,259,64,64, () => sheet()]);
+
+/* bottom sheet: 기록 추가 */
+function sheet() {
+  if (busy) return; busy = true;
+  const L = mk('div', 'fx', device, { inset:'0', zIndex:60, pointerEvents:'auto' });
+  const dim = mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.28)' });
+  const s = mk('div', 'v-sheet', L);
+  s.innerHTML = `<i class="v-handle"></i><div class="v-sheet-t">무엇을 기록할까요?</div><div class="v-sheet-s">다이얼을 돌려도 같은 기록이 남아요</div>
+    <div class="v-grid">${[['feed','수유'],['sleep','수면'],['med','투약'],['diaper','기저귀'],['bath','목욕'],['voice','음성 메모']].map(([k,n]) =>
+      `<button data-k="${n}"><span>${ICON[k]}</span>${n}</button>`).join('')}</div>`;
+  anim(dim, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
+  anim(s, [{transform:'translateY(100%)'},{transform:'translateY(0)'}], { duration: 460, easing: EASE.open });
+  const close = async msg => {
+    anim(dim, [{opacity:1},{opacity:0}], { duration: 260, easing: EASE.smooth });
+    await anim(s, [{transform:'translateY(0)'},{transform:'translateY(100%)'}], { duration: 320, easing: EASE.in });
+    L.remove(); busy = false; if (msg) toast(msg);
+  };
+  dim.onclick = () => close();
+  s.querySelectorAll('button').forEach(b => b.onclick = e => { ripple(e); close(`${b.dataset.k} 기록을 남겼어요`); });
+}
+function toast(msg) {
+  const t = mk('div', 'v-toast', device); t.textContent = msg;
+  t.animate([{opacity:0, transform:'translate(-50%,12px)'},{opacity:1, transform:'translate(-50%,0)'}], { duration: 360, easing: EASE.settle, fill:'forwards' });
+  setTimeout(() => t.animate([{opacity:1},{opacity:0}], { duration: 300, fill:'forwards' }).onfinish = () => t.remove(), 1800);
+}
+
 
 /* ---------- build DOM ---------- */
 const el = {};
@@ -162,7 +407,13 @@ function tabbar(parent, tab) {
   return { tb, pill };
 }
 for (const [id, s] of Object.entries(SCREENS)) {
-  const n = mk('div', 'screen hidden', device); n.style.backgroundImage = `url(${IMG(s.img)})`; n.dataset.id = id;
+  const n = mk('div', 'screen hidden', device); n.dataset.id = id;
+  if (s.img) n.style.backgroundImage = `url(${IMG(s.img)})`;
+  if (s.html) { n.style.background = s.bg; n.classList.add('v'); n.innerHTML = s.html;
+    n.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || busy) return; ripple(e);
+      if (b.dataset.act === 'back') back(); else if (b.dataset.act === 'toggle') b.classList.toggle('on'); }); }
+  if (s.texts) for (const [x,y,w,t,fs,st,lh,ls,c,al] of s.texts) mk('div', 'ttx', n, { left:x+'px', top:y+'px', width:w+'px', fontSize:fs+'px',
+      fontWeight:{Regular:400,Medium:500,SemiBold:600,Bold:700}[st], lineHeight:(fs*lh/100)+'px', letterSpacing:(ls/100)+'em', color:c, textAlign:al }).textContent = t;
   if (s.card) { // separate card so it can flip; card image has 33.5px shadow bleed on the left
     const c = mk('div', 'fx', n, { left: '13px', top: '198px', width: '377px', height: '426px', perspective: '1400px' });
     const im = mk('img', '', c, { position:'absolute', left:'-33.6px', top:'0', width:'444.1px', height:'474.5px', pointerEvents:'none' }); im.src = IMG(s.card); im.alt='';
@@ -173,7 +424,7 @@ for (const [id, s] of Object.entries(SCREENS)) {
     const im = mk('img', '', c, { position:'absolute', left:'-18.35px', top:'0', width:'349.7px', height:'272.4px', pointerEvents:'none' }); im.src = IMG('qcard'); im.alt='';
     s.qEl = c;
   }
-  for (const [x,y,w,h,fn,cls] of s.hot) { const b = mk('button', 'hot' + (cls ? ' '+cls : ''), n, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' }); b.onclick = e => { if (busy) return; ripple(e); fn(); }; }
+  for (const [x,y,w,h,fn,cls] of (s.hot || [])) { const b = mk('button', 'hot' + (cls ? ' '+cls : ''), n, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' }); b.onclick = e => { if (busy) return; ripple(e); fn(); }; }
   if (s.labels) for (const [x,y,t1,t2] of s.labels) { const d = mk('div','lbl',n,{ left:x+'px', top:y+'px' }); mk('b','',d).textContent = t1; mk('i','',d).textContent = t2; }
   if (s.tab) s.tabUI = tabbar(n, s.tab);
   el[id] = n;
@@ -198,7 +449,7 @@ const anim = (node, kf, opt) => { const a = node.animate(kf, Object.assign({ fil
   return a.finished.then(() => { try { if (node.isConnected && !node.classList.contains('screen')) { a.commitStyles(); a.cancel(); } } catch (e) {} return a; }); };
 const SAFE_TOP = () => (window.__cropTop || 0) > 20 ? window.__cropTop + 8 : 11; // keep the pill clear of the phone's real status bar
 const TOPC = {};
-function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = TOPC[k]; if (!c) return;
+function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = TOPC[k] || (SCREENS[id] && SCREENS[id].bg); if (!c) return;
   document.querySelector('meta[name=theme-color]').setAttribute('content', c); document.body.style.backgroundColor = c; }
 function settle(id) { tint(id); for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
 
@@ -322,7 +573,7 @@ async function sync() {
   [w1,w2,w3].forEach((w,i) => anim(w, [{opacity:0, transform:'scale(.2)'},{opacity:1, transform:'scale(.7)', offset:.5},{opacity:.9, transform:'scale(1)'}], { duration: 900, delay: i*60, easing: EASE.open }));
   await new Promise(r => setTimeout(r, 560));
   // E4 그라데이션 배경 + 알약 연동 중
-  const bg = mk('div', 'fx', L, { inset:'0', opacity:0, background:
+  const bg = mk('div', 'fx', L, { inset:'-24px', opacity:0, background:
     'radial-gradient(60% 40% at 80% 18%, #F9A679 0%, rgba(249,166,121,0) 70%), radial-gradient(70% 40% at 15% 85%, #FBCB9E 0%, rgba(251,203,158,0) 70%), radial-gradient(60% 30% at 90% 92%, #F5D2C0 0%, rgba(245,210,192,0) 70%), linear-gradient(180deg, #F6C6A8 0%, #F3B49A 38%, #F8BC8C 55%, #F9C99E 100%)' });
   await anim(bg, [{opacity:0},{opacity:1}], { duration: 480, easing: EASE.smooth });
   [dim, apricot, white, w1, w2, w3].forEach(n => n.remove());
@@ -350,8 +601,8 @@ async function sync() {
 }
 
 /* ---------- boot: preload every image, then fade in the home screen ---------- */
-const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced']))];
-Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); }))).then(() => {
+const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).filter(Boolean).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced','th1','th2','th3','logo']))];
+Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); })).concat([400,500,600,700].map(w => document.fonts.load(`${w} 16px PretendardApp`, '가나').catch(() => {})))).then(() => {
   for (const k of ALL) { try { const i = new Image(); i.src = IMG(k); const c = document.createElement('canvas'); c.width = 1; c.height = 1;
     const x = c.getContext('2d'); x.drawImage(i, 10, 125, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
     TOPC[k] = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) {} }
