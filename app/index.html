@@ -370,11 +370,14 @@ SCREENS['06a'].hot.push([13,778,377,48, () => back()]);
 SCREENS['10'].hot.push([302,648,44,26, () => go('Q','push')], [302,586,44,26, () => toast('진료 전날 다시 알려드릴게요')]);
 SCREENS['13'].hot.push([252,259,64,64, () => sheet()]);
 
+// overlays fade out toward the top edge so they never draw a hard line against the phone's solid status bar
+function fadeTop(n) { const ct = window.__cropTop || 0; if (ct < 20) return n;
+  const m = `linear-gradient(to bottom, transparent ${ct}px, #000 ${ct + 70}px)`; n.style.webkitMaskImage = m; n.style.maskImage = m; return n; }
 /* bottom sheet: 기록 추가 */
 function sheet() {
   if (busy) return; busy = true;
   const L = mk('div', 'fx', device, { inset:'0', zIndex:60, pointerEvents:'auto' });
-  const dim = mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.28)' });
+  const dim = fadeTop(mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.28)' }));
   const s = mk('div', 'v-sheet', L);
   s.innerHTML = `<i class="v-handle"></i><div class="v-sheet-t">무엇을 기록할까요?</div><div class="v-sheet-s">다이얼을 돌려도 같은 기록이 남아요</div>
     <div class="v-grid">${[['feed','수유'],['sleep','수면'],['med','투약'],['diaper','기저귀'],['bath','목욕'],['voice','음성 메모']].map(([k,n]) =>
@@ -559,7 +562,11 @@ async function flip(to) {
 /* ---------- E: 진료 답변 연동 — dial record arrives on the phone ---------- */
 async function sync() {
   busy = true; stack = [];
-  const L = mk('div', 'fx', device, { inset:'0', zIndex:20, overflow:'hidden' });
+  const L = fadeTop(mk('div', 'fx', device, { inset:'0', zIndex:20, overflow:'hidden' }));
+  const P = mk('div', 'fx', device, { inset:'0', zIndex:21 }); // pills sit outside the faded layer
+  const ct = window.__cropTop || 0, base = ct >= 20 ? mk('div', 'fx', device, { left:'0', right:'0', top:'0', height:(ct + 70)+'px', zIndex:19, opacity:0,
+    background:`linear-gradient(to bottom, ${TOPC.s01 || '#F1F0EC'} ${ct + 30}px, transparent)` }) : null;
+  if (base) anim(base, [{opacity:0},{opacity:1}], { duration: 400, easing: EASE.smooth });
   const dim = mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.18)', opacity:0 });
   const apricot = blob(L, { left:'-79px', top:'-120px', width:'560px', height:'320px', background:'radial-gradient(closest-side, rgba(255,160,105,1), rgba(255,170,120,0))', filter:'blur(14px)', opacity:0 });
   const white = blob(L, { left:'51px', top:'-40px', width:'300px', height:'140px', background:'radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,0))', filter:'blur(10px)', opacity:0 });
@@ -578,13 +585,13 @@ async function sync() {
   await anim(bg, [{opacity:0},{opacity:1}], { duration: 480, easing: EASE.smooth });
   [dim, apricot, white, w1, w2, w3].forEach(n => n.remove());
   const PT = SAFE_TOP();
-  const pill = mk('img', 'fx', L, { left:'20px', top:PT+'px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
+  const pill = mk('img', 'fx', P, { left:'20px', top:PT+'px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
   // grow from a small island by size (not scale) so the image stays crisp on iPhone
   await anim(pill, [{left:'138px', top:PT+'px', width:'126px', height:'30px', opacity:.4},{left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:1}], { duration: 520, easing: EASE.settle });
   bg.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,8px)'}], { duration: 2600, easing:'linear', fill:'forwards' });
   await new Promise(r => setTimeout(r, 480));
   // E5 받은 화면 펼쳐짐 + 연동 완료
-  const done = mk('img', 'fx', L, { left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
+  const done = mk('img', 'fx', P, { left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
   anim(done, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
   const mini = mk('div', 'fx', L, { left:'88px', top:(PT+102)+'px', width:'225px', height:'489px', borderRadius:'26px', overflow:'hidden', boxShadow:'0 24px 50px rgba(150,80,40,.25)', backgroundImage:`url(${IMG('s11a')})`, backgroundSize:'225px 489px', opacity:0 });
   await anim(mini, [{opacity:0, transform:'translateY(40px) scale(.6)'},{opacity:.95, transform:'translateY(0) scale(1)'}], { duration: 650, easing: EASE.open });
@@ -595,7 +602,7 @@ async function sync() {
   await new Promise(r => setTimeout(r, 380));
   await anim(el['11a'], [{opacity:0},{opacity:1}], { duration: 260, easing: EASE.smooth });
   anim(pill, [{opacity:1},{opacity:0}], { duration: 200 }); await anim(done, [{opacity:1, transform:'scale(1)'},{opacity:0, transform:'scale(.6) translateY(-20px)'}], { duration: 360, easing: EASE.in });
-  L.remove(); el['11a'].style.opacity = '';
+  L.remove(); P.remove(); if (base) base.remove(); el['11a'].style.opacity = '';
   stack = [{ id:'01', kind:'push' }];
   settle('11a');
 }
