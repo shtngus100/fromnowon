@@ -1074,8 +1074,8 @@ const TOPICS = {
       { img:'p/e7f7f1d7e0', sim:'65% 유사', meta:'교정월령 3개월 · 퇴원 7주', t:'<b>무호흡 모니터</b>로<br>한 달 동안 지켜봤어요', back:{ tags:['모니터 사용','한 달 관찰'], age:'3개월', when:'밤잠', born:['32주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>관찰 방법</b>이<br>서아에게도 도움이 돼요' } } ] },
   tummy: { cases: [
       { img:'p/a7433ffb23', sim:'78% 유사', meta:'교정월령 2개월 · 퇴원 3주', t:'<b>수유 뒤 다리를 당기며</b><br>울던 배앓이였어요', back:{ tags:['수유 30분 뒤','다리 당김'], age:'2개월', when:'수유 뒤', born:['34주','34주'], sim:'비슷한 점 3개, 다른 점 1개', t:'<b>울음 시간과 자세</b>가<br>서아와 비슷해요' } },
-      { img:'p/9ffe465d38', sim:'71% 유사', meta:'교정월령 2개월 · 퇴원 5주', t:'<b>트림을 충분히 시키자</b><br>밤 울음이 줄었어요', back:{ tags:['저녁 시간','트림 부족'], age:'2개월', when:'저녁', born:['33주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>달래는 방법</b>이<br>서아에게도 맞을 수 있어요' } },
-      { img:'p/f337773327', sim:'62% 유사', meta:'교정월령 1개월 · 퇴원 2주', t:'<b>분유를 바꾸지 않고</b><br>마사지로 나아졌어요', back:{ tags:['배 마사지','시계 방향'], age:'1개월', when:'수유 뒤', born:['35주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>나아진 과정</b>이<br>서아에게도 참고가 돼요' } } ] },
+      { img:'p/d22b5b5683', sim:'71% 유사', meta:'교정월령 2개월 · 퇴원 5주', t:'<b>트림을 충분히 시키자</b><br>밤 울음이 줄었어요', back:{ tags:['저녁 시간','트림 부족'], age:'2개월', when:'저녁', born:['33주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>달래는 방법</b>이<br>서아에게도 맞을 수 있어요' } },
+      { img:'p/2f4f75bd05', sim:'62% 유사', meta:'교정월령 1개월 · 퇴원 2주', t:'<b>분유를 바꾸지 않고</b><br>마사지로 나아졌어요', back:{ tags:['배 마사지','시계 방향'], age:'1개월', when:'수유 뒤', born:['35주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>나아진 과정</b>이<br>서아에게도 참고가 돼요' } } ] },
 };
 const RECORDS = [
   { img:'a6ed0d1092', topic:'rash', chip:'다이얼 1차 판단', meta:'교정월령 2개월 · 퇴원 2주', t:'양 볼에 붉은 발진이 올라왔어요', q:'수유하고 나면 양 볼에 붉은 발진이 올라와요. 괜찮을까요?', chips:['서아와 비슷한 사례 찾기','태열처럼 보여도 괜찮은가요?','어떻게 씻겨야 하나요?'] },
@@ -1107,7 +1107,8 @@ let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d
     photo.style.background = `url(${PIMG(r.img)}) center ${FACE[r.img] || '40%'} / cover no-repeat`; photo.animate([{ opacity: .2, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE.settle });
     setText(tTitle, r.t); setText(tMeta, r.meta); setText(tChip, r.chip);
     if (tChip) { const cp = tChip.parentElement, sp = tChip.querySelector('span'); tChip.style.width = 'auto'; const w = Math.ceil(sp.offsetWidth) + 20;
-      cp.style.width = w + 'px'; tMeta.style.left = (parseFloat(cp.style.left) + w + 8) + 'px'; tMeta.style.width = '240px'; tMeta.style.whiteSpace = 'nowrap'; }
+      Object.assign(cp.style, { left: '20px', top: '208px', height: '24px', borderRadius: '12px', width: w + 'px' }); Object.assign(tChip.style, { left: '10px', top: '0', height: '24px', justifyContent: 'center' });
+      Object.assign(tMeta.style, { left: (20 + w + 8) + 'px', top: '214px', width: '240px', whiteSpace: 'nowrap' }); Object.assign(tTitle.style, { left: '20px', top: '244px', width: '337px' }); }
     chips.innerHTML = r.chips.map((c, j) => `<button class="${j ? '' : 'pri'}">${c}</button>`).join(''); chips.scrollLeft = 0;
     ph.style.opacity = 0; clearInterval(typer); let n = 0; typed.textContent = ''; typer = setInterval(() => { typed.textContent = r.q.slice(0, ++n); if (n >= r.q.length) clearInterval(typer); }, 28);
     searchRecord = r; };
@@ -1155,7 +1156,9 @@ const z = (id, v) => el[id].style.zIndex = v;
 const anim = (node, kf, opt) => node.animate(kf, Object.assign({ fill: 'forwards' }, opt)).finished;
 const SAFE_TOP = () => (window.__cropTop || 0) > 20 ? window.__cropTop + 8 : 11; // keep the pill clear of the phone's real status bar
 const TOPC = {};
-function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = TOPC[k] || (SCREENS[id] && SCREENS[id].bg); if (!c) return;
+// colour of each screen just below the phone's status bar, sampled from the rendered screen, so the bar melts into it
+const STATUSC = { '13':'rgb(243,235,232)', '15':'rgb(214,208,205)', 'Q':'rgb(222,211,207)', '14a':'rgb(255,252,249)' };
+function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = STATUSC[id] || TOPC[k] || (SCREENS[id] && SCREENS[id].bg); if (!c) return;
   document.querySelector('meta[name=theme-color]').setAttribute('content', c); document.body.style.backgroundColor = c; }
 function settle(id) { tint(id); for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
 
