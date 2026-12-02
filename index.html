@@ -4,36 +4,253 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>from now on</title>
-<meta name="description" content="NICU 퇴원 후 이른둥이 연속 케어 시스템 from now on. 고려대학교 디자인조형학부 2026 졸업전시.">
+<meta name="description" content="NICU 퇴원 이후, 병원과 집 사이의 돌봄 공백을 잇는 이른둥이 연속 케어 시스템 from now on. 고려대학교 디자인조형학부 2026 졸업전시.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fromnowon.vercel.app/">
 <meta property="og:title" content="from now on">
-<meta property="og:description" content="NICU 퇴원 후 이른둥이 연속 케어 시스템">
-<meta property="og:image" content="https://fromnowon.vercel.app/og.png">
+<meta property="og:description" content="NICU 퇴원 이후, 병원과 집 사이의 돌봄 공백을 잇는 이른둥이 연속 케어 시스템">
+<meta property="og:image" content="https://fromnowon.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/SUITE-Variable.woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="media/1-z-1_img01.webp">
 <style>
-  * { margin:0; padding:0; }
-  body {
-    font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;
-    font-size:13px; line-height:1.6; color:#111; background:#fff;
-    padding:32px; -webkit-font-smoothing:antialiased; word-break:keep-all;
+  @font-face{font-family:"SUITE Variable";src:url(assets/fonts/SUITE-Variable.woff2) format("woff2-variations");font-weight:300 900;font-display:swap}
+  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+  /* Figma 황수현웹파일추출 › QA › 최종 · 반응형은 Guide 기준 1024 / 744 / 390 */
+  :root{
+    --primary:#141414; --secondary:#767676; --tertiary:#9f9f9f;
+    --kr:"SUITE Variable","SUITE",-apple-system,sans-serif;
+    --en:"Inter",-apple-system,sans-serif;
   }
-  nav { display:flex; gap:16px; margin-bottom:24px; }
-  nav a { color:#111; text-decoration:none; opacity:.4; }
-  nav a:hover, nav a[aria-current="page"] { opacity:1; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{background:#fff}
+  body{color:var(--primary);background:#fff;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+  img,video{display:block;max-width:100%}
+  button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
+  a{color:inherit;text-decoration:none}
+
+  /* 기존 내비 (home · uxax · motion) 그대로 */
+  .site-nav{display:flex;gap:16px;padding:16px 20px;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:13px;line-height:1.6}
+  .site-nav a{opacity:.4}
+  .site-nav a:hover,.site-nav a[aria-current="page"]{opacity:1}
+
+  main{max-width:1024px;margin:0 auto;background:#fff}
+  section{background:#fff;width:100%}
+
+  /* 공통 텍스트 · 모바일(390) 기본값 */
+  .t-cap{font-family:var(--en);font-weight:400;font-size:13px;line-height:1.5;color:var(--secondary)}
+  .t-title{font-family:var(--kr);font-weight:700;font-size:22px;line-height:1.3}
+  .t-body{font-family:var(--kr);font-weight:500;font-size:14px;line-height:1.5;text-align:justify}
+  .tx-head{display:flex;flex-direction:column;gap:8px}
+
+  /* Z-1 히어로 : 모바일 4:3 · 태블릿 744×432 · 데스크톱 16:9 */
+  .z1 img{width:100%;aspect-ratio:390/293;object-fit:cover}
+
+  /* Z-2 */
+  .z2-in{display:flex;flex-direction:column;gap:40px;padding:80px 20px}
+  .z2-title{font-family:var(--en);font-weight:700;font-size:40px;line-height:1.2}
+  .z2-row{display:flex;flex-direction:column;gap:40px}
+  .z2-left{display:flex;flex-direction:column;gap:24px}
+  .z2-sum{display:flex;flex-direction:column;gap:8px}
+  .z2-eng{font-family:var(--en);font-weight:600;font-size:20px;line-height:1.3}
+  .z2-names{font-family:var(--kr);font-weight:500;font-size:16px;line-height:1.5}
+  .z2-body{font-family:var(--kr);font-weight:500;font-size:14px;line-height:1.5;text-align:justify}
+
+  /* A-2 / B-2 */
+  .a2{display:flex;flex-direction:column;gap:24px;padding:60px 20px}
+  .b2{display:flex;flex-direction:column;gap:24px;padding:40px 20px;text-align:center}
+  .b2 .t-cap,.e1 .t-cap{color:var(--tertiary)}
+  .b2 .t-body{text-align:center}
+
+  /* B-5 링크 */
+  .b5{display:flex;justify-content:center;padding:20px}
+  .b5 a{display:inline-flex;align-items:center;gap:8px;font-family:var(--en);font-weight:600;font-size:18px;line-height:1.4}
+  .b5 a img{width:20px;height:20px}
+  .b5 a:hover span{text-decoration:underline;text-underline-offset:4px}
+
+  /* G-2 · J-1 : 16:9 / G-3 : 1024×438 */
+  .g2>*,.j1>*{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .g3 img{width:100%;aspect-ratio:1024/438;object-fit:cover}
+  .j1.fit img{object-fit:contain}
+  .j1-play{position:relative}
+  .j1-play video{background:#000}
+  .j1-play .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:auto}
+  .j1-play .play svg{width:56px;height:56px}
+  .j1-play.playing .play{display:none}
+
+  /* E-1 */
+  .e1{display:flex;flex-direction:column;gap:40px;padding-bottom:20px}
+  .e1-media>*{width:100%;aspect-ratio:1/1;object-fit:cover}
+  .e1-tx{display:flex;flex-direction:column;gap:24px;padding:0 20px}
+
+  /* I-1 캐러셀 */
+  .i1{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+  .i1-row{position:relative;display:flex;align-items:center;gap:8px;width:100%}
+  .i1-view{flex:1 1 0;min-width:0;overflow:hidden}
+  .i1-view ul{display:flex;list-style:none;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+  .i1-view li{flex:0 0 100%}
+  .i1-view img{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .i1-arrow{flex:0 0 40px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+  .i1-arrow img{width:24px;height:24px}
+  /* 모바일: 화살표가 이미지 위 원형 버튼 */
+  .i1-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:1;border-radius:50%;background:rgba(255,255,255,.8)}
+  .i1-arrow.prev{left:8px}.i1-arrow.next{right:8px}
+  .i1-dots{display:flex;align-items:center;gap:8.44px;height:8px}
+  .i1-dots i{width:6.22px;height:6.22px;border-radius:50%;background:#e1e1e1;transition:all .2s}
+  .i1-dots i.on{width:8px;height:8px;background:#222}
+
+  /* ── 태블릿 744 ── */
+  @media (min-width:744px){
+    .t-cap{font-size:16px}
+    .t-title{font-size:28px}
+    .t-body,.z2-body{font-size:18px}
+    .z1 img{aspect-ratio:744/432}
+    .z2-in{padding:80px 40px}
+    .z2-title{font-size:60px}
+    .z2-eng{font-size:26px}
+    .z2-names{font-size:20px}
+    .a2{padding:60px 40px}
+    .b2{padding:40px}
+    .b5{padding:40px}
+    .b5 a img{width:24px;height:24px}
+    .g3 img{aspect-ratio:744/319}
+    .e1{flex-direction:row;align-items:center;gap:24px;padding:0}
+    .e1-media{flex:0 0 50%;min-width:0}
+    .e1-tx{flex:1 1 0;min-width:0}
+    .e1-tx{align-self:stretch;justify-content:center;padding:40px 40px 40px 0}
+    .i1{gap:20px;padding:40px 8px}
+    .i1-arrow{position:static;transform:none;background:none;border-radius:0}
+    .j1-play .play svg{width:80px;height:80px}
+  }
+  /* ── 데스크톱 1024 ── */
+  @media (min-width:1024px){
+    .z1 img{aspect-ratio:16/9}
+    .z2-in{padding:100px}
+    .z2-row{flex-direction:row;gap:40px}
+    .z2-left{flex:1 1 0;gap:40px}
+    .z2-body{flex:1 1 0}
+    .a2{padding:60px 140px}
+    .b2{padding:40px 140px}
+    .b5{padding:40px 140px}
+    .b5 a{font-size:24px}
+    .g3 img{aspect-ratio:1024/438}
+    .e1{gap:40px}
+    .e1-media{flex-basis:calc((100% - 40px)/2)}
+    .e1-tx{padding:40px 100px 40px 0}
+    .i1{padding:40px 20px}
+  }
 </style>
 </head>
 <body>
-  <nav>
-    <a href="/" aria-current="page">home</a>
-    <a href="https://fromnowon-uxax.vercel.app">uxax</a>
-    <a href="https://fromnowon-motion.vercel.app">motion</a>
-  </nav>
-  <p>from now on</p>
-  <p>NICU 퇴원 후 이른둥이 연속 케어 시스템</p>
-  <p>Coming soon</p>
+<nav class="site-nav">
+  <a href="/" aria-current="page">home</a>
+  <a href="https://fromnowon-uxax.vercel.app">uxax</a>
+  <a href="https://fromnowon-motion.vercel.app">motion</a>
+</nav>
+<main>
+<section class="z1"><img src="media/1-z-1_img01.webp" alt="from now on" loading="lazy" decoding="async"></section>
+<section class="z2"><div class="z2-in">
+  <h1 class="z2-title">from now on</h1>
+  <div class="z2-row">
+    <div class="z2-left">
+      <div class="z2-sum">
+        <p class="t-title">NICU 퇴원 이후,<br>병원과 집 사이의 돌봄 공백을<br>잇는 이른둥이 연속 케어 시스템</p>
+        <p class="z2-eng">Bridging The Care Gap<br>Beyond The NICU</p>
+      </div>
+      <p class="z2-names">정희윤, 조소연, 황수현</p>
+    </div>
+    <p class="z2-body">신생아중환자실(NICU)을 퇴원하는 순간, 이른둥이의 돌봄은 의료진의 체계적인 관리에서 부모의 일상으로 옮겨옵니다. 정밀한 모니터링과 다학제 의료진의 안전망이 사라진 자리에서, 부모는 아이를 안은 두 손으로 기록하고 판단해야 합니다. from now on은 퇴원 직후부터 재택 케어, 외래진료, 지속 관리까지 이어지는 이 구간을 기록·질문·매칭으로 잇는 연속 케어 시스템입니다. 퇴원 후에도 치료는 끝나지 않고, 지금부터 계속됩니다.</p>
+  </div>
+</div></section>
+<section class="g3"><img src="media/3-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="j1 j1-play">
+  <video preload="none" playsinline poster="media/4-j-1_poster.jpg"><source src="media/4-j-1_video.mp4" type="video/mp4"></video>
+  <button class="play" aria-label="영상 재생"><svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="rgba(20,20,20,.55)"/><path d="M32 25 57 40 32 55Z" fill="#fff"/></svg></button>
+</section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Overview</p><h2 class="t-title">NICU 퇴원과 함께 시작되는 돌봄의 공백</h2></div><p class="t-body">NICU에서 의료진의 집중적인 관리를 받던 이른둥이는 퇴원 후 가정으로 돌아갑니다. 그러나 퇴원과 동시에 의료진의 상시 관찰과 돌봄은 종료되고, 부모는 의료진의 즉각적인 도움 없이 아이의 상태를 살피고 필요한 돌봄을 직접 판단하고 수행해야 합니다.</p></section>
+<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/6-g-2_img01.webm" type="video/webm"><source src="media/6-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="g2"><img src="media/7-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/8-g-2_img01.webm" type="video/webm"><source src="media/8-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="b5"><a href="https://fromnowon-uxax.vercel.app/" target="_blank" rel="noopener">
+  <span>from now on UX/AX Process</span><img src="assets/icons/link.svg" alt="" width="24" height="24"></a></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/10-g-2_img01.webm" type="video/webm"><source src="media/10-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/11-g-2_img01.webm" type="video/webm"><source src="media/11-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="i1" data-carousel>
+  <div class="i1-row">
+    <button class="i1-arrow prev" aria-label="이전 이미지"><img src="assets/icons/arrow-left.svg" alt="" width="24" height="24"></button>
+    <div class="i1-view"><ul><li><img src="media/12-i-1_img01.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img02.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img03.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img04.webp" alt="" decoding="async"></li></ul></div>
+    <button class="i1-arrow next" aria-label="다음 이미지"><img src="assets/icons/arrow-right.svg" alt="" width="24" height="24"></button>
+  </div>
+  <div class="i1-dots"><i class=on></i><i></i><i></i><i></i></div>
+</section>
+<section class="g3"><img src="media/13-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 1</p><h2 class="t-title">퇴원 직후</h2></div><p class="t-body">퇴원 시 제공되는 수많은 서류와 의료 정보는 보호자가 이해하고 관리하기에 복잡하고 어렵습니다. from now on은 다이얼로 퇴원 서류와 교육 자료를 디지털화하고, 필요한 정보별로 자동 분류하여 통합 관리합니다. 이를 통해 흩어진 정보를 체계적으로 정리하고 언제든 쉽게 찾아볼 수 있도록 돕습니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/15-g-2_img01.webm" type="video/webm"><source src="media/15-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 2</p><h2 class="t-title">재택케어</h2></div><p class="t-body">가정에서 아이를 돌보는 보호자에게는 배운 내용을 실제 상황에 적용할 수 있는 구체적인 안내가 필요합니다. from now on은 NICU 교육 자료를 기반으로 단계별 케어 가이드를 제공하고, 모션 트래킹을 통해 돌봄 동작을 직접 따라하고 점검할 수 있도록 돕습니다. 이를 통해 가정에서도 올바른 돌봄 방법을 익히고 실천하도록 지원합니다.</p></section>
+<section class="e1"><div class="e1-media"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/17-e-2_img01.webm" type="video/webm"><source src="media/17-e-2_img01.mp4" type="video/mp4"></video></div>
+  <div class="e1-tx"><div class="tx-head"><p class="t-cap">Motion Traking</p><h2 class="t-title">핸드 트래킹으로 돕는 수유</h2></div>
+  <p class="t-body">from now on의 모션 트래킹은 보호자의 수유 동작을 인식하고, 안전하고 적합한 수유 자세를 안내합니다. 보호자는 직관적인 시각적 가이드를 통해 자신의 수유 자세를 실시간으로 확인하며, 익숙하지 않은 수유 과정에서 발생하는 시행착오와 불안감을 줄일 수 있습니다.</p></div></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Dial Record</p><h2 class="t-title">한 손으로 기록하는 케어</h2></div><p class="t-body">다이얼의 베젤을 돌리면 수유, 수면, 투약 등 이른둥이 돌봄에 필요한 기록 항목이 UI에 나타납니다. 회전과 클릭으로 항목을 선택하고, 수유량이나 시간 등의 세부 정보도 다이얼 조작만으로 간편하게 입력하고 저장합니다. 육아 중에도 한 손으로 빠르게 기록할 수 있어, 기록에 쏟는 시간과 부담을 줄일 수 있습니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/19-g-2_img01.webm" type="video/webm"><source src="media/19-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 3</p><h2 class="t-title">외래진료</h2></div><p class="t-body">제한된 외래진료 시간에는 아이의 상태와 일상의 변화를 충분히 전달하기 어렵습니다. from now on은 돌봄 기록과 리포트를 바탕으로 질문 카드를 생성하고, 다이얼을 의료진 대시보드에 부착하면 관련 정보를 연동합니다. 진료 중 상담 내용도 기록하여 가정과 병원 사이의 정보가 끊김 없이 이어지도록 돕습니다.</p></section>
+<section class="g2"><img src="media/21-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-1</p><h2 class="t-title">외래진료 전, 일상의 기록을 진료 질문으로</h2></div><p class="t-body">가정에서 축적된 아이의 돌봄 기록을 바탕으로 외래진료에 필요한 질문 카드를 생성합니다. 보호자는 지난 진료 이후 아이의 상태 변화와 궁금한 점을 미리 정리하여, 제한된 진료 시간 안에 필요한 내용을 빠짐없이 전달할 수 있도록 준비합니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/23-g-2_img01.webm" type="video/webm"><source src="media/23-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-2</p><h2 class="t-title">외래진료 중, 다이얼로 연결하는 진료 맥락</h2></div><p class="t-body">진료실 대시보드에 다이얼을 부착하면 아이의 프로필과 교정 연령, 돌봄 기록, 질문 카드가 연동됩니다. 의료진은 축적된 정보를 바탕으로 아이의 상태를 빠르게 파악하고, 보호자와 함께 기록을 확인하며 진료를 진행합니다. 이때 다이얼은 상담 내용을 녹음하고 기록합니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/25-g-2_img01.webm" type="video/webm"><source src="media/25-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-3</p><h2 class="t-title">외래진료 후, 진료 기록을 가정 돌봄으로</h2></div><p class="t-body">진료 중 기록된 상담 내용은 핵심 정보와 이후 돌봄에 필요한 사항으로 정리됩니다. 보호자는 의료진의 설명과 안내 사항을 언제든 다시 확인하고, 이를 일상 속 돌봄에 반영할 수 있습니다. 이를 통해 병원에서의 진료 경험이 가정에서의 지속적인 돌봄으로 이어집니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/27-g-2_img01.webm" type="video/webm"><source src="media/27-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/28-g-2_img01.webm" type="video/webm"><source src="media/28-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="a2"><div class="tx-head"><p class="t-cap">Step 4</p><h2 class="t-title">지속관리</h2></div><p class="t-body">이른둥이의 돌봄에는 성장에 따른 지속적인 관찰과 관리가 필요합니다. from now on은 축적된 기록과 AI 유사 사례 매칭을 통해 아이의 상태에 맞는 참고 정보를 제공하고, 변화에 따라 필요한 확인 사항을 안내합니다. 이를 통해 보호자가 아이의 성장을 이해하고 지속적으로 돌봄을 이어갈 수 있도록 지원합니다.</p></section>
+<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/30-g-2_img01.webm" type="video/webm"><source src="media/30-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/31-g-2_img01.webm" type="video/webm"><source src="media/31-g-2_img01.mp4" type="video/mp4"></video></section>
+<section class="j1 fit"><img src="media/32-g-3_img01.webp" alt="퇴원 직후부터 지속관리까지 이어지는 돌봄 여정" loading="lazy" decoding="async"></section>
+<section class="b2"><div class="tx-head"><p class="t-cap">Expected Effects</p><h2 class="t-title">NICU를 확장하는 from now on</h2></div>
+<p class="t-body">from now on은 NICU의 기능을 확장하여 보호자에게는 안심을, 의료진에게는 정확한 진료를 제공합니다. 퇴원과 함께 끊기던 케어를 퇴원 후 일상까지 연결하는 것, from now on이 제시하는 이른둥이 케어의 기준입니다.</p></section>
+<section class="i1" data-carousel>
+  <div class="i1-row">
+    <button class="i1-arrow prev" aria-label="이전 이미지"><img src="assets/icons/arrow-left.svg" alt="" width="24" height="24"></button>
+    <div class="i1-view"><ul><li><img src="media/34-i-1_img01.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img02.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img03.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img04.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img05.webp" alt="" decoding="async"></li></ul></div>
+    <button class="i1-arrow next" aria-label="다음 이미지"><img src="assets/icons/arrow-right.svg" alt="" width="24" height="24"></button>
+  </div>
+  <div class="i1-dots"><i class=on></i><i></i><i></i><i></i><i></i></div>
+</section>
+<section class="g2"><img src="media/35-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="g3"><img src="media/36-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
+</main>
+<script>
+// webm(상시 움직이는 이미지): 화면에 보일 때만 재생
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('video[data-auto]'));
+  if(!('IntersectionObserver' in window)){vids.forEach(function(v){v.preload='auto';v.autoplay=true;v.play&&v.play().catch(function(){})});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+    if(e.isIntersecting){if(v.preload!=='auto'){v.preload='auto';v.load();}var p=v.play();p&&p.catch(function(){});}
+    else{v.pause();}
+  })},{rootMargin:'200px 0px'});
+  vids.forEach(function(v){io.observe(v)});
+})();
+// mp4: 재생 버튼을 누르면 재생
+[].forEach.call(document.querySelectorAll('.j1-play'),function(s){
+  var v=s.querySelector('video'),b=s.querySelector('.play');
+  b.addEventListener('click',function(){s.classList.add('playing');v.controls=true;v.play();});
+  v.addEventListener('ended',function(){s.classList.remove('playing');v.controls=false;});
+});
+// I-1 캐러셀
+[].forEach.call(document.querySelectorAll('[data-carousel]'),function(c){
+  var ul=c.querySelector('ul'),n=ul.children.length,dots=c.querySelectorAll('.i1-dots i'),i=0,x0=null;
+  function go(k){i=(k+n)%n;ul.style.transform='translateX('+(-100*i)+'%)';[].forEach.call(dots,function(d,j){d.classList.toggle('on',j===i)});}
+  c.querySelector('.prev').addEventListener('click',function(){go(i-1)});
+  c.querySelector('.next').addEventListener('click',function(){go(i+1)});
+  var view=c.querySelector('.i1-view');
+  view.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  view.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null;});
+});
+</script>
 </body>
 </html>
