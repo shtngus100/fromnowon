@@ -1090,6 +1090,7 @@ const GALLERY = [
   { img:'8f71f16813', topic:'rash', chip:'사진 기록', meta:'교정월령 2개월 · 목욕 후', t:'보습제를 바른 뒤 어깨가 붉어요', q:'목욕하고 보습제를 바른 뒤 어깨가 붉어졌어요. 바꿔야 할까요?', chips:['서아와 비슷한 사례 찾기','어떤 보습제가 좋나요?','얼마나 지켜볼까요?'] },
   { img:'855fe1e0c1', topic:'tummy', chip:'사진 기록', meta:'교정월령 2개월 · 오늘 아침', t:'다리를 자꾸 배 쪽으로 당겨요', q:'다리를 자꾸 배 쪽으로 당기며 보채요. 배앓이일까요?', chips:['서아와 비슷한 사례 찾기','배 마사지는 어떻게 하나요?','언제까지 이럴까요?'] },
 ];
+const FACE = { a6ed0d1092:'45%', e246db13c9:'45%', cdd838f2d0:'50%' };
 let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d1092';
 (() => { const scr = el['13'];
   // own record strip with even spacing (64px tiles, 12px gaps)
@@ -1103,8 +1104,10 @@ let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d
   let typer = null;
   const select = i => { recSel = i; draw(); const r = records[i];
     empty.style.opacity = 0; [photo, tTitle, tMeta, tChip && tChip.parentElement].forEach(n => n && (n.style.opacity = 1));
-    photo.style.backgroundImage = `url(${PIMG(r.img)})`; photo.animate([{ opacity: .2, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE.settle });
+    photo.style.background = `url(${PIMG(r.img)}) center ${FACE[r.img] || '40%'} / cover no-repeat`; photo.animate([{ opacity: .2, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE.settle });
     setText(tTitle, r.t); setText(tMeta, r.meta); setText(tChip, r.chip);
+    if (tChip) { const cp = tChip.parentElement, sp = tChip.querySelector('span'); tChip.style.width = 'auto'; const w = Math.ceil(sp.offsetWidth) + 20;
+      cp.style.width = w + 'px'; tMeta.style.left = (parseFloat(cp.style.left) + w + 8) + 'px'; tMeta.style.width = '240px'; tMeta.style.whiteSpace = 'nowrap'; }
     chips.innerHTML = r.chips.map((c, j) => `<button class="${j ? '' : 'pri'}">${c}</button>`).join(''); chips.scrollLeft = 0;
     ph.style.opacity = 0; clearInterval(typer); let n = 0; typed.textContent = ''; typer = setInterval(() => { typed.textContent = r.q.slice(0, ++n); if (n >= r.q.length) clearInterval(typer); }, 28);
     searchRecord = r; };
