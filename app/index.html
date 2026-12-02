@@ -908,6 +908,16 @@ const lfmt = (k, v) => k === '체온' ? v.toFixed(1) : (+v.toFixed(2)).toString(
 })();
 /* 13 · status chips: even 8px gaps */
 (() => { let x = 12.5; ['Chip/교정월령 2개월', 'Chip/재택케어 중', 'Chip/관심 증상 · 피부'].forEach(n => { const c = $n(el['13'], n); if (!c) return; c.style.left = x + 'px'; x += parseFloat(c.style.width) + 8; }); })();
+/* 06a · scan frame: draw the four corner brackets in code (the rotated SVG exports came out flipped) */
+(() => { const g = el['06a'].querySelector('[data-id="6604:2842"]'); if (!g) return;
+  ['6604:2853','6604:2854','6604:2855','6604:2856'].forEach(i => { const n = g.querySelector(`[data-id="${i}"]`); if (n) n.style.display = 'none'; });
+  const b = '2.2px solid #FF8C4D', R = '4px';
+  [['0','0','Top','Left'], ['105','0','Top','Right'], ['105','149.12','Bottom','Right'], ['0','149.12','Bottom','Left']].forEach(([x, y, v, h]) =>
+    mk('div', 'fz', g, { left: x + 'px', top: y + 'px', width: '15px', height: '15px', boxSizing: 'border-box', ['border' + v]: b, ['border' + h]: b, ['border' + v + h + 'Radius']: R })); })();
+/* 02 · 수유/수면/투약 stats: spread across the card (left · centre · right) instead of hugging the left */
+(() => { const card = $n(el['02'], 'Card/오늘 기록'); if (!card) return; const W = parseFloat(card.style.width), P = 24, CW = 80;
+  [['수유','4회'],['수면','3회'],['투약','2회']].forEach(([a, b], i) => { const x = i === 0 ? P : i === 1 ? (W - CW) / 2 : W - P - CW, al = ['left','center','right'][i], fl = ['flex-start','center','flex-end'][i];
+    [$n(card, a), $n(card, b)].forEach(n => { if (!n) return; Object.assign(n.style, { left: x + 'px', width: CW + 'px', textAlign: al, alignItems: fl }); }); }); })();
 async function saveRecord() {
   const a = ADD[addKind], v = lfmt(addKind, addVal) + a.unit;
   island('pill_saving', 'pill_saved', 900);
