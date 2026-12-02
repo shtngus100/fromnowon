@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="fno MVP">
+<meta name="theme-color" content="#F1EFEB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
+<title>from now on MVP</title>
+<style>
+  :root { --ease-open: cubic-bezier(.32,.72,0,1); --ease-smooth: cubic-bezier(.4,0,.2,1); --ease-settle: cubic-bezier(.16,1,.3,1); --ease-press: cubic-bezier(.45,0,.55,1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #E9E5DF; overflow: hidden; touch-action: manipulation; font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 402px; height: 874px; transform-origin: center center; }
+  #device { position: absolute; inset: 0; border-radius: 56px; overflow: hidden; background: #F1EFEB; box-shadow: 0 40px 90px rgba(80,55,35,.18), 0 0 0 10px #1c1a19, 0 0 0 11px #3a3633; isolation: isolate; }
+  body.bare { background: #F1EFEB; overscroll-behavior: none; }
+  body.bare #device { border-radius: 0; box-shadow: none; }
+  #sbar { position: absolute; left: 0; top: 0; width: 402px; height: 62px; z-index: 90; pointer-events: none; }
+  body.bare #sbar { display: none; }
+  #a2hs { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; display: none; align-items: center; gap: 10px; padding: 11px 14px 11px 16px; border-radius: 18px; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(90,60,40,.16); font-size: 13px; line-height: 1.35; color: #4B403B; letter-spacing: -.2px; white-space: nowrap; }
+  #a2hs b { color: #FF8A4C; font-weight: 600; }
+  #a2hs button { border: 0; background: transparent; font-size: 17px; color: #a49a92; padding: 0 2px; cursor: pointer; }
+  body.show-a2hs #a2hs { display: flex; }
+  .screen { position: absolute; inset: 0; background-size: 402px 874px; background-repeat: no-repeat; will-change: transform, opacity; }
+  .screen.hidden { display: none; }
+  .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; border-radius: 22px; transition: transform .18s var(--ease-press), background-color .18s; }
+  .hot:active, .hot.pressed { transform: scale(.97); background-color: rgba(60,40,30,.05); }
+  .hot.round { border-radius: 50%; }
+  @font-face { font-family: 'PretendardSub'; font-weight: 500; src: url(data:font/woff2;base64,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) format('woff2'); }
+  @font-face { font-family: 'PretendardSub'; font-weight: 400; src: url(data:font/woff2;base64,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) format('woff2'); }
+  .lbl { position: absolute; display: flex; flex-direction: column; gap: 1px; font-family: 'PretendardSub', Pretendard, sans-serif; letter-spacing: -0.01em; color: #4B403B; pointer-events: none; }
+  .lbl b { font-weight: 500; font-size: 11.5px; line-height: 1.3; }
+  .lbl i { font-style: normal; font-weight: 400; font-size: 10px; line-height: 1.3; opacity: .45; }
+  /* tab bar */
+  .tabbar { position: absolute; left: 102px; top: 791px; width: 199px; height: 58px; border-radius: 32px; background: rgba(255,255,255,.85); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); box-shadow: 0 10px 30px rgba(90,60,40,.12); }
+  .tabbar .pill { position: absolute; top: 4px; left: 3px; width: 67px; height: 50px; border-radius: 29px; background: rgba(255,140,77,.15); transition: transform .42s var(--ease-smooth); }
+  .tabbar img { position: absolute; inset: 0; width: 199px; height: 58px; pointer-events: none; }
+  .tabbar button { position: absolute; top: 0; width: 66px; height: 58px; border: 0; background: transparent; cursor: pointer; }
+  /* fx layers */
+  .fx { position: absolute; pointer-events: none; }
+  .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: radial-gradient(circle, rgba(255,140,77,.28) 0%, rgba(255,140,77,.12) 45%, rgba(255,140,77,0) 70%); pointer-events: none; z-index: 50; }
+  #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #F1EFEB; z-index: 100; transition: opacity .5s var(--ease-smooth); }
+  #loader .logo { width: 64px; height: auto; animation: breathe 1.4s var(--ease-smooth) infinite alternate; }
+  #loader .dot { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFB07F, #FF8A4C); animation: breathe 1.4s var(--ease-smooth) infinite alternate; }
+  #loader span { font-size: 15px; color: #8a7f77; letter-spacing: -.2px; }
+  @keyframes breathe { from { transform: scale(.85); opacity: .7 } to { transform: scale(1.05); opacity: 1 } }
+  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font-size: 12px; color: #9a9088; letter-spacing: -.2px; white-space: nowrap; }
+  body.bare #hint { display: none; }
+
+  @font-face { font-family: 'PretendardApp'; font-weight: 400; font-display: block; src: url(fonts/P-400.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 500; font-display: block; src: url(fonts/P-500.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 600; font-display: block; src: url(fonts/P-600.woff2) format('woff2'); }
+  @font-face { font-family: 'PretendardApp'; font-weight: 700; font-display: block; src: url(fonts/P-700.woff2) format('woff2'); }
+  .ttx { position: absolute; font-family: 'PretendardApp', Pretendard, sans-serif; white-space: pre; pointer-events: none; -webkit-font-smoothing: antialiased; }
+  .v { font-family: 'PretendardApp', Pretendard, sans-serif; color: #4B403B; -webkit-font-smoothing: antialiased; letter-spacing: -0.03em; }
+  .v button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+  .v-back { position: absolute; left: 13px; top: 66px; width: 38px; height: 38px; border-radius: 14px; background: rgba(255,255,255,.72); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(90,60,40,.06); z-index: 2; }
+  .v-back:active { transform: scale(.94); }
+  .v-title { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 18px; line-height: 22.7px; font-weight: 600; }
+  .v-head { position: absolute; left: 13px; top: 111px; }
+  .v-sub { font-size: 15px; line-height: 18.9px; color: rgba(75,64,59,.45); }
+  .v-h1 { margin-top: 5px; font-size: 27px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em; }
+  .v-title ~ .v-head { top: 125px; }
+  .v-body { position: absolute; left: 13px; right: 13px; top: 214px; bottom: 0; }
+  .v .card { background: #fff; border-radius: 26px; box-shadow: 0 10px 30px rgba(90,60,40,.06); }
+  .v-chips { display: flex; gap: 8px; margin-bottom: 14px; }
+  .v-chips span, .v-legend span, .v-day-r span { display: inline-flex; align-items: center; gap: 6px; }
+  .v-chips span { height: 34px; padding: 0 14px; border-radius: 17px; background: #fff; font-size: 14px; color: rgba(75,64,59,.7); box-shadow: 0 6px 16px rgba(90,60,40,.05); }
+  .v-chips b { color: #4B403B; font-weight: 600; }
+  .v i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; font-style: normal; }
+  .v-tl { padding: 8px 20px; }
+  .v-tl-row { position: relative; display: flex; align-items: center; height: 52px; font-size: 15px; }
+  .v-tl-time { width: 50px; font-size: 13.5px; color: rgba(75,64,59,.45); font-variant-numeric: tabular-nums; }
+  .v-tl-dot { width: 30px; height: 30px; border-radius: 11px; background: #F7F4F1; display: grid; place-items: center; margin-right: 12px; }
+  .v-tl-dot svg { width: 20px; height: 20px; }
+  .v-tl-name { flex: 1; font-weight: 500; }
+  .v-tl-val { color: rgba(75,64,59,.6); font-size: 14.5px; }
+  .v-tl-row em { position: absolute; left: 50px; right: 0; bottom: 0; height: 1px; background: #F2EEEA; }
+  .v-seg { display: inline-flex; padding: 4px; border-radius: 22px; background: #fff; box-shadow: 0 6px 16px rgba(90,60,40,.05); margin-bottom: 14px; }
+  .v-seg span { padding: 8px 18px; border-radius: 18px; font-size: 14px; color: rgba(75,64,59,.5); }
+  .v-seg span.on { background: #FF8A4C; color: #fff; font-weight: 600; }
+  .v-chart { padding: 18px 16px 14px; }
+  .v-chart .ax { font-size: 10.5px; fill: rgba(75,64,59,.4); font-family: 'PretendardApp', sans-serif; }
+  .v-legend { display: flex; gap: 14px; padding: 6px 4px 0; font-size: 12.5px; color: rgba(75,64,59,.6); }
+  .v-row2 { display: flex; gap: 11px; margin-top: 12px; }
+  .v-stat { flex: 1; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .v-stat small, .v-bars-top small { font-size: 13.5px; color: rgba(75,64,59,.5); }
+  .v-stat b, .v-bars-top b { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
+  .v-stat u, .v-bars-top u { text-decoration: none; font-size: 15px; color: rgba(75,64,59,.45); margin-left: 3px; font-weight: 400; }
+  .v-stat em { font-style: normal; font-size: 12.5px; color: #F08A50; }
+  .v-note { margin: 14px 4px 0; font-size: 12.5px; color: rgba(75,64,59,.4); }
+  .v-bars { padding: 18px 20px 14px; margin-bottom: 12px; }
+  .v-bars-top { display: flex; flex-direction: column; gap: 2px; }
+  .v-bars-plot { position: relative; height: 110px; display: flex; align-items: flex-end; gap: 9px; margin-top: 10px; }
+  .v-bars-plot i { flex: 1; width: auto; border-radius: 6px; background: #FCD9C4; }
+  .v-bars-plot hr { position: absolute; left: 0; right: 0; bottom: 87px; margin: 0; border: 0; border-top: 1.5px dashed rgba(240,138,80,.5); }
+  .v-bars-x { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11.5px; color: rgba(75,64,59,.4); }
+  .v-day { padding: 15px 20px; margin-bottom: 9px; border-radius: 22px !important; }
+  .v-day-d { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; }
+  .v-day-r { display: flex; gap: 16px; font-size: 13.5px; color: rgba(75,64,59,.65); }
+  .v-qa { padding: 16px 18px 16px; margin-bottom: 11px; }
+  .v-qa-top { display: flex; gap: 12px; align-items: flex-start; }
+  .v-qa-top img { width: 58px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; }
+  .v-tag { display: inline-block; padding: 3px 9px; border-radius: 10px; background: #FFEDE3; color: #F07E3F; font-size: 12px; font-weight: 600; }
+  .v-q { margin: 6px 0 0; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  .v-a { margin: 12px 0 0; padding: 12px 14px; border-radius: 16px; background: #F8F5F2; font-size: 13.5px; line-height: 1.55; color: rgba(75,64,59,.8); }
+  .v-a b { display: block; font-size: 12px; color: #F08A50; margin-bottom: 3px; font-weight: 600; }
+  .v-prof { display: flex; align-items: center; gap: 14px; padding: 16px 20px; }
+  .v-prof img { width: 52px; height: 52px; object-fit: contain; padding: 9px; border-radius: 18px; background: #FFF3EB; }
+  .v-prof div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .v-prof b { font-size: 18px; font-weight: 600; } .v-prof small { font-size: 13.5px; color: rgba(75,64,59,.5); }
+  .v-grp { margin: 20px 6px 8px; font-size: 13.5px; color: rgba(75,64,59,.45); }
+  .v-list { padding: 4px 20px; }
+  .v-li { display: flex; align-items: center; gap: 10px; height: 52px; font-size: 15px; border-bottom: 1px solid #F2EEEA; }
+  .v-li:last-child { border-bottom: 0; }
+  .v-li span { margin-left: auto; font-size: 14px; color: rgba(75,64,59,.45); }
+  .v-li span + svg { margin-left: 2px; }
+  .v-li > svg:only-of-type { margin-left: auto; }
+  .v-li-ic { width: 30px; height: 30px; border-radius: 11px; background: #F7F4F1; display: grid; place-items: center; color: #4B403B; flex: none; }
+  .v-li-ic svg { width: 19px; height: 19px; }
+  .v-ok { color: #F08A50 !important; display: inline-flex; align-items: center; gap: 6px; } .v-ok i { background: #FF8A4C; }
+  .v .v-tg { margin-left: auto; width: 46px; height: 28px; border-radius: 14px; background: #E8E3DF; position: relative; transition: background .25s var(--ease-smooth); }
+  .v .v-tg::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .3s var(--ease-settle); }
+  .v .v-tg.on { background: #FF8A4C; } .v .v-tg.on::after { transform: translateX(18px); }
+  .v-sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 12px 20px 26px; border-radius: 34px; background: #FBFAF8; box-shadow: 0 -10px 40px rgba(80,50,30,.12); font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.03em; }
+  .v-close { position: absolute; right: 18px; top: 18px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #F1EDE9; display: grid; place-items: center; cursor: pointer; }
+  .v-close:active { transform: scale(.92); }
+  .v-sheet { touch-action: none; }
+  .v-handle { display: block; width: 40px; height: 5px; border-radius: 3px; background: #DDD6D0; margin: 0 auto 16px; }
+  .v-sheet-t { font-size: 20px; font-weight: 600; } .v-sheet-s { margin-top: 4px; font-size: 13.5px; color: rgba(75,64,59,.45); }
+  .v-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .v-grid button { height: 92px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 6px 16px rgba(90,60,40,.05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 14px; color: #4B403B; cursor: pointer; transition: transform .18s var(--ease-press); }
+  .v-grid button:active { transform: scale(.96); }
+  .v-grid span { width: 40px; height: 40px; border-radius: 14px; background: #FFF1E8; color: #FF8A4C; display: grid; place-items: center; } .v-grid svg { width: 26px; height: 26px; }
+  .v-toast { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); padding: 12px 18px; border-radius: 18px; background: rgba(60,45,38,.88); color: #fff; font-family: 'PretendardApp', sans-serif; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; z-index: 80; pointer-events: none; }
+  .v-draw { stroke-dasharray: 400; animation: vdraw 1.1s var(--ease-open) .25s both; } @keyframes vdraw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+
+  .hot { z-index: 12; }
+  .dk { position: absolute; z-index: 6; touch-action: pan-y; }
+  .dk-card { position: absolute; inset: 0; will-change: transform; perspective: 1400px; cursor: grab; }
+  .dk-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .dk-face { position: absolute; inset: 0; border-radius: 32px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; font-family: 'PretendardApp', sans-serif; letter-spacing: -0.02em; }
+  .dk-q { background-size: cover; background-position: center; box-shadow: 0 24px 50px rgba(120,80,50,.18); }
+  .dk-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(to bottom, rgba(150,140,135,0), rgba(150,140,135,.75)); width: auto; border-radius: 0; }
+  .dk-chip { position: absolute; left: 20px; top: 18px; display: inline-flex; align-items: center; gap: 7px; height: 33px; padding: 0 13px 0 12px; border-radius: 17px; background: rgba(255,255,255,.3); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-size: 13.5px; font-weight: 500; }
+  .dk-chip i { width: 8px; height: 8px; border-radius: 50%; background: #FF8A4C; }
+  .dk-heart { position: absolute; right: 26px; top: 17px; width: 33px; height: 33px; border-radius: 50%; background: rgba(255,255,255,.3); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); display: grid; place-items: center; }
+  .dk-qt { position: absolute; left: 27px; right: 24px; bottom: 30px; margin: 0; color: #fff; font-size: 25px; line-height: 1.25; font-weight: 400; letter-spacing: -0.01em; text-shadow: 0 1px 12px rgba(0,0,0,.08); }
+  .dk-qt b { font-weight: 700; }
+  .dk-case, .dk-back { background: rgba(253,251,249,.93); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.7); box-shadow: 0 24px 50px rgba(120,80,50,.14); }
+  .dk-photo { position: absolute; left: 16px; top: 15px; width: 345px; height: 256px; border-radius: 24px; background-size: cover; background-position: center; overflow: hidden; }
+  .dk-photo .dk-chip { left: 12px; top: 13px; } .dk-photo .dk-heart { right: 12px; top: 13px; }
+  .dk-row { position: absolute; left: 16px; top: 289px; display: flex; align-items: center; gap: 9px; }
+  .dk-sim { height: 26px; padding: 0 11px; border-radius: 13px; background: #FF8A4C; color: #fff; font-size: 12.2px; font-weight: 500; display: inline-flex; align-items: center; }
+  .dk-meta { font-size: 11.6px; color: rgba(75,64,59,.45); letter-spacing: -0.04em; }
+  .dk-ct { position: absolute; left: 20px; right: 16px; top: 330px; margin: 0; font-size: 21px; line-height: 1.26; color: #4B403B; font-weight: 400; }
+  .dk-ct b { font-weight: 600; }
+  .dk-back { transform: rotateY(180deg); padding: 26px 24px; color: #4B403B; }
+  .dk-bt { font-size: 21px; font-weight: 600; margin-bottom: 18px; }
+  .dk-step { display: flex; gap: 14px; margin-bottom: 18px; }
+  .dk-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #FFEDE3; color: #F07E3F; font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+  .dk-step b { font-size: 13px; color: #F08A50; font-weight: 600; } .dk-step p { margin: 3px 0 0; font-size: 15.5px; line-height: 1.4; }
+  .dk-tip { margin-top: 6px; padding: 14px 16px; border-radius: 18px; background: rgba(255,237,227,.75); font-size: 14px; line-height: 1.45; color: rgba(75,64,59,.85); }
+  .dk-hint { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 12px; color: rgba(75,64,59,.4); }
+  .dk-dots { position: absolute; left: 0; right: 0; height: 6px; display: flex; justify-content: center; gap: 6px; z-index: 6; pointer-events: none; }
+  .dk-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(75,64,59,.18); transition: width .4s cubic-bezier(.16,1,.3,1), background .3s; }
+  .dk-dots i.on { width: 18px; background: #FF8A4C; }
+
+  .scroller { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .scroll-content { position: relative; width: 402px; background-size: 402px 100%; background-repeat: no-repeat; }
+  .v-body { overflow-y: auto; padding-bottom: 40px; scrollbar-width: none; } .v-body::-webkit-scrollbar { display: none; }
+
+  .dk-back { background: linear-gradient(160deg, #FFF3E6 0%, #FCE6D8 55%, #F9DCCD 100%) !important; border: 0 !important; padding: 0 !important; }
+  .bk-tile { position: absolute; border-radius: 20px; background: #fff; box-shadow: 0 6px 16px rgba(120,80,50,.05); }
+  .bk-tile small { position: absolute; left: 14px; top: 16px; font-size: 11px; color: rgba(75,64,59,.45); letter-spacing: -0.03em; }
+  .bk-tile b { position: absolute; left: 14px; top: 40px; font-size: 18px; font-weight: 600; color: #4B403B; letter-spacing: -0.02em; }
+  .bk-loc { left: 16px; top: 16px; width: 157px; height: 256px; }
+  .bk-loc small { left: 14px; top: 26px; font-size: 12.5px; }
+  .bk-ph { position: absolute; left: 14px; top: 52px; width: 129px; height: 113px; border-radius: 18px; background-size: cover; background-position: 40% 45%; }
+  .bk-tag { position: relative; display: flex; align-items: center; gap: 7px; margin: 0 0 7px 14px; width: max-content; height: 20px; padding: 0 9px 0 8px; border-radius: 10px; border: 1px solid #EFE8E2; font-size: 10.5px; font-weight: 500; color: #4B403B; }
+  .bk-tag:first-of-type { margin-top: 178px; }
+  .bk-tag i { width: 6px; height: 6px; border-radius: 50%; background: #FF8A4C; }
+  .bk-r1 { left: 180px; top: 16px; width: 157px; height: 81px; }
+  .bk-r2 { left: 180px; top: 103px; width: 157px; height: 81px; }
+  .bk-r3 { left: 180px; top: 190px; width: 157px; height: 82px; background: #ECE8E4; box-shadow: none; }
+  .bk-sl { position: absolute; right: 12px; top: 37px; width: 56px; height: 30px; }
+  .bk-ic { position: absolute; right: 22px; top: 38px; width: 22px; height: 26px; color: #4B403B; } .bk-ic svg { width: 26px; height: 26px; }
+  .bk-ic i { position: absolute; right: -4px; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: #FF8A4C; }
+  .bk-r3 em { position: absolute; right: 10px; top: 12px; font-style: normal; font-size: 9.5px; color: rgba(75,64,59,.45); background: rgba(255,255,255,.55); padding: 3px 8px; border-radius: 9px; }
+  .bk-born { position: absolute; left: 14px; top: 34px; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: rgba(75,64,59,.55); }
+  .bk-sl2 { position: absolute; right: 12px; top: 37px; width: 56px; height: 30px; }
+  .bk-row { top: 289px; } .bk-meta { font-size: 12.5px; letter-spacing: -0.03em; }
+  .bk-ct { top: 330px; }
+
+  .m2-bg { position: absolute; inset: 0; overflow: hidden; }
+  .m2-glow { position: absolute; left: -179px; top: 57px; width: 760px; height: 760px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,168,120,.62), rgba(255,196,160,.28) 45%, rgba(255,230,212,0) 100%); animation: m2breathe 3.2s ease-in-out infinite alternate; }
+  .m2-ring { position: absolute; left: 201px; top: 437px; border-radius: 50%; border: 1.5px solid rgba(255,170,120,.45); transform: translate(-50%,-50%); }
+  .m2-ring.r1 { width: 248px; height: 248px; animation: m2ring 4s ease-in-out infinite; }
+  .m2-ring.r2 { width: 347px; height: 347px; border-color: rgba(255,170,120,.35); animation: m2ring 4s ease-in-out .5s infinite; }
+  .m2-ring.r3 { width: 420px; height: 420px; border-color: rgba(255,170,120,.18); animation: m2ring 4s ease-in-out 1s infinite; }
+  .m2-bg::after { content: ''; position: absolute; left: 201px; top: 437px; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,150,95,.5); animation: m2scan 2.4s cubic-bezier(.16,1,.3,1) infinite; }
+  @keyframes m2breathe { from { transform: scale(.96); opacity: .85; } to { transform: scale(1.04); opacity: 1; } }
+  @keyframes m2ring { 0%,100% { transform: translate(-50%,-50%) scale(.97); } 50% { transform: translate(-50%,-50%) scale(1.03); } }
+  @keyframes m2scan { from { transform: scale(.6); opacity: .9; } to { transform: scale(4.2); opacity: 0; } }
+  .found .m2-bg::after { animation-play-state: paused; opacity: 0; transition: opacity .6s; }
+  .m2-stage { position: absolute; inset: 0; }
+  .m2-ph { position: absolute; left: 0; top: 0; border-radius: 15px; border: 3px solid #fff; background-clip: padding-box; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 10px 24px rgba(150,90,50,.16); opacity: 0; will-change: transform, opacity; }
+  .m2-ph.me { border-radius: 20px; border-width: 4px; box-shadow: 0 0 0 8px rgba(255,200,165,.28), 0 18px 40px rgba(220,110,50,.22); z-index: 5; opacity: 1; }
+  .m2-back { background: transparent; box-shadow: none; z-index: 3; }
+  .m2-head { position: absolute; left: 24px; top: 122px; font-family: 'PretendardApp', sans-serif; font-size: 27px; line-height: 34px; font-weight: 600; letter-spacing: -0.015em; color: #4B403B; opacity: 0; transform: translateY(10px); transition: opacity .7s cubic-bezier(.16,1,.3,1) .35s, transform .9s cubic-bezier(.16,1,.3,1) .35s; }
+  .m2-head span { color: #FF8A4C; }
+  .found .m2-head { opacity: 1; transform: none; }
+  .m2-bar { position: absolute; left: 111px; top: 778px; width: 180px; height: 6px; border-radius: 3px; background: #EEE8E3; overflow: hidden; }
+  .m2-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: #FF8A4C; }
+  .m2-cap { position: absolute; left: 0; right: 0; top: 796px; text-align: center; font-family: 'PretendardApp', sans-serif; font-size: 13px; line-height: 17px; color: rgba(75,64,59,.45); letter-spacing: -0.03em; }
+  .m2-cap span { position: absolute; left: 0; right: 0; transition: opacity .25s; } .m2-cap .b { opacity: 0; transition: opacity .45s .25s; }
+  .found .m2-cap .a { opacity: 0; } .found .m2-cap .b { opacity: 1; }
+
+  .dk-dots { transition: opacity .3s; } .dk-dots i.done { background: rgba(255,138,76,.45); }
+  .dk-end { position: absolute; z-index: 7; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 40px 28px 30px; border-radius: 32px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 24px 50px rgba(120,80,50,.12); font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.02em; opacity: 0; transform: translateY(16px) scale(.97); pointer-events: none; transition: opacity .5s cubic-bezier(.16,1,.3,1) .15s, transform .7s cubic-bezier(.16,1,.3,1) .15s; }
+  .dk-end.show { opacity: 1; transform: none; pointer-events: auto; }
+  .dk-end-ic { width: 56px; height: 56px; border-radius: 20px; background: #FFF1E8; color: #FF8A4C; display: grid; place-items: center; margin-bottom: 4px; } .dk-end-ic svg { width: 30px; height: 30px; }
+  .dk-end b { font-size: 21px; font-weight: 600; } .dk-end p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(75,64,59,.55); }
+  .dk-end-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 14px; }
+  .dk-end-btns button { height: 50px; border: 0; border-radius: 25px; background: #F1EDE9; font: inherit; font-size: 15px; font-weight: 500; color: #4B403B; cursor: pointer; }
+  .dk-end-btns button.pri { background: #FF8A4C; color: #fff; font-weight: 600; } .dk-end-btns button:active { transform: scale(.97); }
+
+  .cr { position: absolute; left: 0; top: 202px; width: 402px; height: 244px; z-index: 6; touch-action: pan-y; }
+  .cr-card { position: absolute; left: 45px; top: 0; width: 313px; height: 244px; border-radius: 25px; overflow: hidden; background-size: cover; background-position: center; box-shadow: 0 18px 36px rgba(90,60,40,.14); will-change: transform; cursor: pointer; font-family: 'PretendardApp', sans-serif; color: #fff; letter-spacing: -0.02em; }
+  .cr-fade { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: linear-gradient(to bottom, rgba(60,45,40,.25) 0%, rgba(60,45,40,0) 32%, rgba(255,255,255,0) 52%, rgba(225,220,216,.85) 100%); }
+  .cr-top { position: absolute; left: 16px; top: 18px; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 500; }
+  .cr-go { position: absolute; right: 14px; top: 16px; width: 33px; height: 33px; border-radius: 11px; background: rgba(60,45,40,.35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: grid; place-items: center; }
+  .cr-bot { position: absolute; left: 16px; bottom: 16px; } .cr-bot small { display: block; font-size: 12.5px; font-weight: 600; opacity: .9; margin-bottom: 2px; }
+  .cr-bot b { font-size: 54px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; } .cr-bot u { text-decoration: none; font-size: 17px; margin-left: 5px; opacity: .8; }
+  .cr-card:not(.front) .cr-top, .cr-card:not(.front) .cr-go, .cr-card:not(.front) .cr-bot { opacity: 0; transition: opacity .3s; }
+  .cr-card.front .cr-top, .cr-card.front .cr-go, .cr-card.front .cr-bot { opacity: 1; transition: opacity .4s .1s; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="device">
+    <img id="sbar" src="img/statusbar.webp" alt="">
+    <div id="loader"><img class="logo" src="img/logo.webp" alt=""><span>from now on</span></div>
+  </div>
+</div>
+<div id="hint">from now on · 앱 프로토타입</div>
+<div id="a2hs"><span>공유 버튼 → <b>홈 화면에 추가</b>하면 앱처럼 열려요</span><button aria-label="닫기" onclick="document.body.classList.remove('show-a2hs');try{localStorage.setItem('fno-a2hs','1')}catch(e){}">×</button></div>
+<script>
+const W = 402, H = 874;
+const IMG = k => `img/${k}.webp`;
+const EASE = { open: 'cubic-bezier(.32,.72,0,1)', smooth: 'cubic-bezier(.4,0,.2,1)', settle: 'cubic-bezier(.16,1,.3,1)', press: 'cubic-bezier(.45,0,.55,1)', in: 'cubic-bezier(.55,0,1,.45)', out: 'cubic-bezier(0,.55,.45,1)' };
+const device = document.getElementById('device');
+
+/* ---------- layout: fit the 402×874 device to the viewport ---------- */
+function fit() {
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const touchPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 520;
+  let vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+  if (window.visualViewport) { vw = Math.min(vw, visualViewport.width) || vw; vh = visualViewport.height || vh; }
+  const bare = vw < 520 || standalone || touchPhone;
+  document.body.classList.toggle('bare', bare);
+  const stage = document.getElementById('stage');
+  if (bare) {
+    // phone: fill the width edge to edge; the real OS status bar sits over the empty top band
+    const s = standalone ? vw / W : Math.min(vw / W, vh / H * 1.04); // standalone: always edge to edge; the empty status-bar band slides under the real status bar
+    const top = Math.max(0, (vh - H * s) / 2);
+    stage.style.transformOrigin = 'top left';
+    stage.style.position = 'fixed';
+    stage.style.left = ((vw - W * s) / 2) + 'px';
+    stage.style.top = (vh >= H * s ? top : vh - H * s) + 'px';
+    stage.style.transform = `scale(${s})`;
+    window.__cropTop = Math.max(0, (H * s - vh) / s); // stage px hidden above the viewport
+  } else {
+    window.__cropTop = 0;
+    stage.style.transformOrigin = 'center center';
+    stage.style.position = 'relative'; stage.style.left = stage.style.top = '';
+    const s = Math.min((vw - 60) / W, (vh - 90) / H);
+    stage.style.transform = `scale(${s})`;
+  }
+}
+addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('pageshow', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit(); [50, 300, 1000, 2500].forEach(t => setTimeout(fit, t));
+if (/debug/.test(location.search)) setInterval(() => {
+  let d = document.getElementById('dbg'); if (!d) { d = document.createElement('div'); d.id = 'dbg'; d.style.cssText = 'position:fixed;left:8px;top:60px;z-index:999;background:#000a;color:#fff;font:11px monospace;padding:6px;border-radius:6px;white-space:pre'; document.documentElement.appendChild(d); }
+  d.textContent = `inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${window.visualViewport ? visualViewport.width + 'x' + visualViewport.height : '-'}\nclient ${document.documentElement.clientWidth}x${document.documentElement.clientHeight}\nstandalone ${navigator.standalone}`;
+}, 500);
+(() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let seen = false; try { seen = localStorage.getItem('fno-a2hs') === '1'; } catch (e) {}
+  if (ios && !standalone && !seen && window.top === window.self) {
+    setTimeout(() => document.body.classList.add('show-a2hs'), 2200);
+    setTimeout(() => document.body.classList.remove('show-a2hs'), 9000);
+  }
+})();
+
+/* ---------- screens & hotspots (Figma coordinates, 402×874) ---------- */
+const TAB_X = { home: 3, care: 64, explore: 128 };
+const SCREENS = {
+  '01':  { img: 's01', tab: 'home', hot: [
+            [13,222,377,108, () => go('04','push')],
+            [13,350,183,186, () => go('04','push')],
+            [207,350,183,186, () => go('05','push')],
+            [292,66,38,38, () => sync(), 'round'] ] },
+  '04':  { img: 's04', tab: 'home', hot: [ [24,66,38,38, () => back(), 'round'] ] },
+  '05':  { img: 's05', tab: 'home', hot: [
+            [13,66,38,38, () => back(), 'round'],
+            [13,206,183,176, () => go('06b','push')], [207,206,183,176, () => go('06b','push')],
+            [13,400,183,176, () => go('06b','push')], [207,400,183,176, () => go('06b','push')],
+            [13,604,377,84, () => go('06a','up')] ] },
+  '06a': { img: 's06a', hot: [ [13,66,38,38, () => back(), 'round'], [13,712,377,56, () => go('06b','push', true)] ] },
+  '06b': { img: 's06b', hot: [ [13,66,38,38, () => goTo('05','back'), 'round'] ] },
+  '08':  { img: 's08', tab: 'care', carousel: true, hot: [
+            [13,462,183,168, () => go('09','push')], [207,462,182,168, () => go('10','push')],
+            [13,646,377,127, () => go('11a','push')], [318,104,72,72, () => go('11b','push')] ] },
+  'Q':   { img: 'sQ', hot: [ [13,66,38,38, () => back(), 'round'],
+            [105,636,48,48, () => fling('Q',-1), 'round'], [173,636,48,48, () => fling('Q',-1, () => toast('다음 진료 때 다시 보여드릴게요'), 'later'), 'round'],
+            [241,632,56,56, () => fling('Q',1, () => toast('외래 질문 목록에 담았어요'), 'ask'), 'round'] ] },
+  '09':  { img: 's09', tab: 'care', scroll: 965, hot: [ [13,66,38,38, () => back(), 'round'] ] },
+  '10':  { img: 's10', hot: [ [24,66,38,38, () => back(), 'round'] ] },
+  '11a': { img: 's11a', scroll: 952, hot: [ [13,66,38,38, () => goTo('08','back'), 'round'], [73,208,62,33, () => swap('11b')] ] },
+  '11b': { img: 's11b', labels: [[34,781,'무호흡','기록하며 지켜보기'],[152,781,'두드러기','보습 후 3일 관찰'],[273,781,'낮잠 2시간','2시간 넘으면 깨우기']], hot: [ [13,66,38,38, () => goTo('08','back'), 'round'], [13,208,52,33, () => swap('11a')] ] },
+  '13':  { img: 's13', tab: 'explore', hot: [
+            [13,655,154,33, () => bloom()], [175,655,178,33, () => bloom()], [341,724,38,38, () => bloom(), 'round'] ] },
+  '14a': { html: `<div class="m2-bg"><i class="m2-glow"></i><i class="m2-ring r1"></i><i class="m2-ring r2"></i><i class="m2-ring r3"></i></div>
+      <button class="v-back m2-back" data-act="search-back" aria-label="뒤로">${'<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="#3F3431" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button>
+      <div class="m2-stage"></div>
+      <div class="m2-head"><span>서아와 비슷한</span><br>사례들을 찾았어요!</div>
+      <div class="m2-bar"><i></i></div><div class="m2-cap"><span class="a">교정월령 · 증상 조건으로 맞추는 중</span><span class="b">진단이 아닌 참고 자료예요.<br>걱정되면 병원에 문의하세요.</span></div>`, bg: '#FFFCF9' },
+  '14b': { img: 's14b', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'] ] },
+  '14c': { img: 's14c', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'], [93,250,220,300, () => { stopAuto(); go('15','fade'); }] ] },
+  '15':  { img: 's15', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
+            [145,615,48,48, () => fling('15',-1), 'round'], [213,611,56,56, () => fling('15',1, () => toast('질문카드로 보냈어요'), 'ask'), 'round'] ] },
+  '16':  { img: 's16', card: 'card16', hot: [ [13,66,38,38, () => goTo('13','back'), 'round'],
+            [13,198,377,400, () => flip('15')], [145,615,48,48, () => goTo('13','back'), 'round'], [213,611,56,56, () => go('Q','push'), 'round'] ] },
+};
+const HUB = { home: '01', care: '08', explore: '13' };
+const TEXTS = {"01": [[13, 111, 183, "서아의 오늘", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 135, 183, "수유 간격이\n안정적이에요", 27, "SemiBold", 115, 2, "rgb(75,64,59)", "left"]], "04": [[0, 80, 402, "기록 캘린더", 18, "Medium", 126, -3, "rgb(40,40,40)", "center"]], "05": [[0, 80, 402, "자료 아카이브", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 143, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 143, "12개 보관중", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "06a": [[0, 80, 402, "문서 스캔", 18, "Medium", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 220, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 284, "이렇게 정리할까요?", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "06b": [[0, 80, 402, "스캔한 서류", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [13, 132, 220, "서아의 자료", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 156, 284, "12장", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "08": [[13, 111, 280, "다음 외래 진료까지", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [13, 135, 280, "3일 남았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "09": [[13, 120, 377, "5월 28일 외래 전 리포트", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 144, 377, "최근 기록 요약", 30, "SemiBold", 126, 2, "rgb(75,64,59)", "left"]], "10": [[14, 125, 349, "5월 28일 외래까지 D-3", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "2개만 더 준비하면 돼요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "11a": [[0, 80, 402, "진료 후 기록", 18, "SemiBold", 130, -1, "rgb(75,64,59)", "center"], [14, 125, 349, "이번 달 외래 3번", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "질문 9개에 답을 받았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "11b": [[0, 80, 402, "진료 후 기록", 18, "SemiBold", 130, -1, "rgb(75,64,59)", "center"], [14, 125, 349, "이번 달 외래 3번", 15, "Regular", 126, -3, "rgba(57,57,57,.45)", "left"], [14, 149, 349, "질문 9개에 답을 받았어요", 27, "SemiBold", 126, -1.5, "rgb(75,64,59)", "left"]], "13": [[13, 111, 220, "다이얼로 찍은 기록으로", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "left"], [13, 135, 284, "무엇이 궁금하세요?", 27, "SemiBold", 126, 0, "rgb(75,64,59)", "left"]], "Q": [[0, 80, 402, "질문 카드", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "4장의 질문카드가 있어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]], "15": [[0, 80, 402, "비슷한 사례", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "3개의 사례를 찾았어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]], "16": [[0, 80, 402, "비슷한 사례", 18, "SemiBold", 126, -3, "rgb(75,64,59)", "center"], [0, 104, 402, "3개의 사례를 찾았어요", 15, "Regular", 126, -3, "rgba(75,64,59,.45)", "center"]]};
+for (const k in TEXTS) if (SCREENS[k]) SCREENS[k].texts = TEXTS[k];
+/* ---------- coded screens (same visual language as the Figma screens) ---------- */
+const ICON = {
+  back: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3.5 5.5 9l5.5 5.5" stroke="#3F3431" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chev: '<svg width="9" height="14" viewBox="0 0 9 14" fill="none"><path d="m1.5 1.5 5.5 5.5-5.5 5.5" stroke="#C9C2BC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  feed: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M59.375 34.375C59.375 30.231 61.0212 26.2567 63.9515 23.3265C66.8817 20.3962 70.856 18.75 75 18.75C79.144 18.75 83.1183 20.3962 86.0485 23.3265C88.9788 26.2567 90.625 30.231 90.625 34.375"/><path d="M40.625 45.3125H109.375"/><path d="M50 57.8125V128.125H100V57.8125"/><path d="M50 84.375H71.875"/></svg>',
+  sleep: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M95.3123 29.6874C86.713 26.8888 77.4877 26.6373 68.7487 28.9634C60.0096 31.2895 52.13 36.0938 46.0599 42.7971C39.9897 49.5004 35.9881 57.8164 34.5376 66.7426C33.0871 75.6689 34.2496 84.8241 37.8849 93.1045C41.5202 101.385 47.4731 108.437 55.026 113.411C62.5788 118.384 71.409 121.067 80.4521 121.135C89.4951 121.203 98.3648 118.654 105.992 113.795C113.619 108.936 119.677 101.975 123.437 93.7499"/><path d="M92.188 39.0625C86.9796 65.1042 95.313 80.7292 117.188 85.9375"/><path d="M118.75 20.3125V42.1875M107.812 31.25H129.688"/></svg>',
+  med: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M58.4272 62.8467L38.5399 82.7341C34.7305 86.5434 32.5905 91.71 32.5905 97.0972C32.5905 102.484 34.7305 107.651 38.5399 111.46C42.3492 115.27 47.5158 117.41 52.903 117.41C58.2902 117.41 63.4567 115.27 67.2661 111.46L87.1535 91.5729"/><path d="M62.8467 58.4272L82.7341 38.5399C86.5434 34.7305 91.71 32.5905 97.0972 32.5905C102.484 32.5905 107.651 34.7305 111.46 38.5399C115.27 42.3492 117.41 47.5158 117.41 52.903C117.41 58.2902 115.27 63.4567 111.46 67.2661L91.5729 87.1535"/></svg>',
+  diaper: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M21.875 37.5H128.125"/><path d="M31.25 50V62.5C43.75 62.5 54.6875 73.4375 54.6875 89.0625V115.625H95.3125V89.0625C95.3125 73.4375 106.25 62.5 118.75 62.5V50"/></svg>',
+  bath: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M15.625 78.125H134.375"/><path d="M28.125 92.1875V95.3125C28.125 112.5 39.0625 123.438 57.8125 123.438H92.1875C110.938 123.438 121.875 112.5 121.875 95.3125V92.1875"/><path d="M40.625 78.125V42.1875C40.625 38.8723 41.942 35.6929 44.2862 33.3487C46.6304 31.0045 49.8098 29.6875 53.125 29.6875C56.4402 29.6875 59.6196 31.0045 61.9638 33.3487C64.308 35.6929 65.625 38.8723 65.625 42.1875"/><path d="M106.25 48.4375C106.25 53.6152 102.053 57.8125 96.875 57.8125C91.6973 57.8125 87.5 53.6152 87.5 48.4375C87.5 43.2598 91.6973 39.0625 96.875 39.0625C102.053 39.0625 106.25 43.2598 106.25 48.4375Z"/></svg>',
+  voice: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M75 15.625C83.6294 15.625 90.625 22.6206 90.625 31.25V62.5C90.625 71.1294 83.6294 78.125 75 78.125C66.3706 78.125 59.375 71.1294 59.375 62.5V31.25C59.375 22.6206 66.3706 15.625 75 15.625Z"/><path d="M39.0625 67.1875C39.0625 76.7187 42.8488 85.8596 49.5883 92.5991C56.3279 99.3387 65.4688 103.125 75 103.125C84.5312 103.125 93.6721 99.3387 100.412 92.5991C107.151 85.8596 110.937 76.7187 110.938 67.1875"/><path d="M75 114.062V123.438M53.125 134.375H96.875"/></svg>',
+  today: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M28.125 37.5H121.875M28.125 71.875H121.875M28.125 106.25H81.25"/><path d="M95.3125 106.25L106.25 117.188L126.562 95.3125"/></svg>',
+  time: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M86.2501 39.0625C97.3661 41.8107 107.092 48.5327 113.592 57.9598C120.091 67.387 122.916 78.8673 121.531 90.234C120.147 101.601 114.65 112.068 106.078 119.659C97.5055 127.251 86.4508 131.442 75.0001 131.442C63.5494 131.442 52.4947 127.251 43.9224 119.659C35.3501 112.068 29.8531 101.601 28.4689 90.234C27.0846 78.8673 29.9089 67.387 36.4087 57.9598C42.9084 48.5327 52.6341 41.8107 63.7501 39.0625"/><path d="M75 62.5V84.375H93.75"/><path d="M62.5 18.75H87.5"/></svg>',
+  done: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M75 21.875C64.4929 21.875 54.2217 24.9907 45.4854 30.8282C36.749 36.6656 29.9398 44.9626 25.9189 54.6699C21.898 64.3773 20.846 75.0589 22.8958 85.3642C24.9456 95.6694 30.0053 105.135 37.435 112.565C44.8646 119.995 54.3306 125.054 64.6358 127.104C74.9411 129.154 85.6228 128.102 95.3301 124.081C105.037 120.06 113.334 113.251 119.172 104.515C125.009 95.7783 128.125 85.5071 128.125 75"/><path d="M50 76.5625L68.75 95.3125L107.812 54.6875"/></svg>',
+  connect: '<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="8"><path d="M25 65.625V125H84.375V103.125"/><path d="M121.875 56.25C121.875 71.783 109.283 84.375 93.75 84.375C78.217 84.375 65.625 71.783 65.625 56.25C65.625 40.717 78.217 28.125 93.75 28.125C109.283 28.125 121.875 40.717 121.875 56.25Z"/></svg>',
+};
+const C = { feed:'#FF8A4C', sleep:'#6FA8F5', med:'#FFB86B' };
+const head = (title, sub, h1) => `
+  <button class="v-back" data-act="back" aria-label="뒤로">${ICON.back}</button>
+  ${title ? `<div class="v-title">${title}</div>` : ''}
+  ${h1 ? `<div class="v-head"><div class="v-sub">${sub}</div><div class="v-h1">${h1}</div></div>` : ''}`;
+
+/* T · 오늘 누적 타임라인 */
+const TL = [
+  ['06:10','feed','수유','120ml'], ['07:30','sleep','수면','1시간 40분'], ['09:00','med','투약','철분제'],
+  ['10:20','feed','수유','110ml'], ['12:05','sleep','낮잠','2시간'], ['13:30','feed','수유','130ml'],
+  ['16:00','med','투약','비타민D'], ['16:40','sleep','수면','50분'], ['18:20','feed','수유','120ml'],
+];
+const screenT = `${head('오늘 누적', '5월 24일 일요일', '오늘 9건을 기록했어요')}
+  <div class="v-body">
+    <div class="v-chips">
+      <span><i style="background:${C.feed}"></i>수유 <b>4</b></span>
+      <span><i style="background:${C.sleep}"></i>수면 <b>3</b></span>
+      <span><i style="background:${C.med}"></i>투약 <b>2</b></span>
+    </div>
+    <div class="card v-tl">
+      ${TL.map(([t,k,a,b],i) => `<div class="v-tl-row"><span class="v-tl-time">${t}</span>
+        <span class="v-tl-dot" style="color:${C[k]}">${ICON[k]}</span>
+        <span class="v-tl-name">${a}</span><span class="v-tl-val">${b}</span>${i < TL.length-1 ? '<em></em>' : ''}</div>`).join('')}
+    </div>
+  </div>`;
+
+/* G · 성장 곡선 (교정월령 기준) */
+function growthSVG() {
+  const X = m => 34 + m * 72, Y = kg => 196 - (kg - 2) * 42; // 0–4개월, 2–6kg
+  const p3  = [[0,2.3],[1,2.9],[2,3.6],[3,4.3],[4,4.9]], p97 = [[0,3.9],[1,4.9],[2,5.8],[3,6.0],[4,6.0]];
+  const p50 = [[0,3.0],[1,3.9],[2,4.6],[3,5.2],[4,5.6]];
+  const me  = [[0,2.1],[0.5,2.5],[1,2.75],[1.5,3.05],[2,3.4]];
+  const path = pts => pts.map(([m,k],i) => `${i?'L':'M'}${X(m).toFixed(1)} ${Y(k).toFixed(1)}`).join(' ');
+  const band = path(p3) + ' ' + p97.slice().reverse().map(([m,k]) => `L${X(m)} ${Y(Math.min(k,6))}`).join(' ') + ' Z';
+  return `<svg viewBox="0 0 345 222" width="345" height="222">
+    ${[2,3,4,5,6].map(k => `<line x1="34" x2="322" y1="${Y(k)}" y2="${Y(k)}" stroke="#F0ECE8"/><text x="22" y="${Y(k)+4}" class="ax" text-anchor="end">${k}</text>`).join('')}
+    ${[0,1,2,3,4].map(m => `<text x="${X(m)}" y="216" class="ax" text-anchor="middle">${m}개월</text>`).join('')}
+    <path d="${band}" fill="#FFE3D2" opacity=".55"/>
+    <path d="${path(p50)}" stroke="#F5B48E" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>
+    <path d="${path(me)}" stroke="#FF8A4C" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" class="v-draw"/>
+    ${me.map(([m,k],i) => `<circle cx="${X(m)}" cy="${Y(k)}" r="${i === me.length-1 ? 6 : 3.4}" fill="${i === me.length-1 ? '#FF8A4C' : '#fff'}" stroke="#FF8A4C" stroke-width="2"/>`).join('')}
+    <text x="${X(4)-4}" y="${Y(5.6)-8}" class="ax" text-anchor="end">중앙값</text>
+  </svg>`;
+}
+const screenG = `${head('성장 곡선', '교정월령 2개월 · 퇴원 2주', '또래 범위 안에서<br>잘 자라고 있어요')}
+  <div class="v-body" style="top:226px">
+    <div class="v-seg"><span class="on">체중</span><span>키</span><span>머리둘레</span></div>
+    <div class="card v-chart">${growthSVG()}
+      <div class="v-legend"><span><i style="background:#FF8A4C"></i>서아</span><span><i style="background:#FFE3D2"></i>또래 범위 (3–97%)</span></div>
+    </div>
+    <div class="v-row2">
+      <div class="card v-stat"><small>체중</small><b>3.4<u>kg</u></b><em>+0.4kg · 지난 외래 대비</em></div>
+      <div class="card v-stat"><small>키 · 머리둘레</small><b>52.1<u>cm</u></b><em>머리둘레 36.0cm</em></div>
+    </div>
+    <p class="v-note">34주 출생이라 교정월령 기준으로 비교해요</p>
+  </div>`;
+
+/* R · 모든 기록 데이터 */
+const BARS = [690,720,760,740,800,780,820,790,860,830,880,840];
+const screenR = `${head('모든 기록', '지난 외래 이후 12일', '기록 데이터')}
+  <div class="v-body" style="top:198px">
+    <div class="v-seg v-seg4"><span class="on">수유</span><span>수면</span><span>투약</span><span>기저귀</span></div>
+    <div class="card v-bars">
+      <div class="v-bars-top"><small>하루 평균 수유량</small><b>840<u>ml</u></b></div>
+      <div class="v-bars-plot">${BARS.map((v,i) => `<i style="height:${Math.round((v-560)/(900-560)*104)}px;${i===BARS.length-1?'background:#FF8A4C':''}"></i>`).join('')}<hr></div>
+      <div class="v-bars-x"><span>5/13</span><span>5/18</span><span>5/24</span></div>
+    </div>
+    ${[['5월 24일 일요일','840ml · 7회','9.2시간','2회'],['5월 23일 토요일','880ml · 8회','8.6시간','2회'],['5월 22일 금요일','830ml · 7회','9.0시간','1회']].map(([d,a,b,c]) => `
+    <div class="card v-day"><div class="v-day-d">${d}</div>
+      <div class="v-day-r"><span><i style="background:${C.feed}"></i>${a}</span><span><i style="background:${C.sleep}"></i>${b}</span><span><i style="background:${C.med}"></i>${c}</span></div></div>`).join('')}
+  </div>`;
+
+/* AN · 진료 답변 모아보기 */
+const QA = [
+  ['th1','무호흡','수면 중 무호흡이 3번 있었어요. 위험한 신호일까요?','20초보다 짧고 스스로 돌아오면 이른둥이에게 흔한 호흡이에요. 기록하며 지켜보고, 입술색이 변하면 바로 병원에 오세요.'],
+  ['th2','두드러기','허벅지에 붉은 두드러기가 올라왔어요.','보습을 충분히 하고 3일 정도 지켜봐 주세요. 퍼지거나 진물이 나면 사진을 찍어 다시 보여주세요.'],
+  ['th3','낮잠 2시간','낮잠이 2시간 넘게 이어져요. 깨워야 할까요?','2시간이 넘으면 깨워서 수유 간격을 지켜주세요. 밤잠이 길어지는 데 도움이 돼요.'],
+];
+const screenAN = `${head('5월 진료 답변', '5월 28일 정기 외래 · 녹음 12분', '질문 3개에 답을 받았어요')}
+  <div class="v-body" style="top:200px">
+    ${QA.map(([img,tag,q,a]) => `<div class="card v-qa">
+      <div class="v-qa-top"><img src="${IMG(img)}" alt=""><div><span class="v-tag">${tag}</span><p class="v-q">${q}</p></div></div>
+      <p class="v-a"><b>의료진 답변</b>${a}</p></div>`).join('')}
+    <p class="v-note" style="margin-top:4px">녹음에서 정리한 내용이에요. 진단이 아닌 참고 자료예요.</p>
+  </div>`;
+
+/* ST · 설정 */
+const screenST = `${head('설정')}
+  <div class="v-body" style="top:128px">
+    <div class="card v-prof"><img src="${IMG('logo')}" alt=""><div><b>서아</b><small>34주 출생 · 교정월령 2개월</small></div>${ICON.chev}</div>
+    <div class="v-grp">기기와 연동</div>
+    <div class="card v-list">
+      <div class="v-li"><b class="v-li-ic">${ICON.connect}</b>다이얼 기기<span class="v-ok"><i></i>연결됨</span></div>
+      <div class="v-li"><b class="v-li-ic">${ICON.done}</b>다니는 병원<span>신생아 집중치료 외래</span>${ICON.chev}</div>
+      <div class="v-li"><b class="v-li-ic">${ICON.today}</b>가족과 함께 보기<span>2명</span>${ICON.chev}</div>
+    </div>
+    <div class="v-grp">알림</div>
+    <div class="card v-list">
+      <div class="v-li"><b class="v-li-ic">${ICON.today}</b>외래 전날 준비물 알림<button class="v-tg on" data-act="toggle"></button></div>
+      <div class="v-li"><b class="v-li-ic">${ICON.time}</b>투약 시간 알림<button class="v-tg on" data-act="toggle"></button></div>
+      <div class="v-li"><b class="v-li-ic">${ICON.voice}</b>진료 답변 도착 알림<button class="v-tg" data-act="toggle"></button></div>
+    </div>
+    <div class="card v-list" style="margin-top:14px">
+      <div class="v-li">기록 내보내기 (PDF)${ICON.chev}</div>
+      <div class="v-li">버전<span>1.0.0</span></div>
+    </div>
+  </div>`;
+
+Object.assign(SCREENS, {
+  'T':  { html: screenT,  bg: '#F1F0EC' },
+  'G':  { html: screenG,  bg: '#F1F0EC' },
+  'R':  { html: screenR,  bg: '#F1F0EC' },
+  'AN': { html: screenAN, bg: '#F1F0EC' },
+  'ST': { html: screenST, bg: '#F1F0EC' },
+});
+// new entry points on the Figma screens (402×874 coordinates)
+SCREENS['01'].hot.push([13,555,377,226, () => go('T','up')], [352,66,38,38, () => go('ST','push'), 'round'], [355,174,36,36, () => sheet(), 'round']);
+SCREENS['04'].hot.push([40,726,150,30, () => go('G','push')]);
+SCREENS['09'].hot.push([13,196,377,186, () => go('R','push')], [13,726,377,64, () => go('R','push')], [13,805,377,60, () => go('G','push')]);
+SCREENS['11a'].hot.push([13,252,377,215, () => go('AN','push')], [13,480,377,212, () => go('AN','push')]);
+SCREENS['06a'].hot.push([13,778,377,48, () => back()]);
+SCREENS['10'].hot.push([302,648,44,26, () => go('Q','push')], [302,586,44,26, () => toast('진료 전날 다시 알려드릴게요')]);
+SCREENS['13'].hot.push([252,259,64,64, () => sheet()]);
+
+// overlays fade out toward the top edge so they never draw a hard line against the phone's solid status bar
+function fadeTop(n) { const ct = window.__cropTop || 0; if (ct < 20) return n;
+  const m = `linear-gradient(to bottom, transparent ${ct}px, #000 ${ct + 70}px)`; n.style.webkitMaskImage = m; n.style.maskImage = m; return n; }
+/* bottom sheet: 기록 추가 */
+function sheet() {
+  if (busy) return; busy = true;
+  const L = mk('div', 'fx', device, { inset:'0', zIndex:60, pointerEvents:'auto' });
+  const dim = fadeTop(mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.28)' }));
+  const s = mk('div', 'v-sheet', L);
+  s.innerHTML = `<i class="v-handle"></i><button class="v-close" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2 2 12" stroke="#4B403B" stroke-width="1.7" stroke-linecap="round"/></svg></button><div class="v-sheet-t">무엇을 기록할까요?</div><div class="v-sheet-s">다이얼을 돌려도 같은 기록이 남아요</div>
+    <div class="v-grid">${[['feed','수유'],['sleep','수면'],['med','투약'],['diaper','기저귀'],['bath','목욕'],['voice','음성 메모']].map(([k,n]) =>
+      `<button data-k="${n}"><span>${ICON[k]}</span>${n}</button>`).join('')}</div>`;
+  anim(dim, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
+  anim(s, [{transform:'translateY(100%)'},{transform:'translateY(0)'}], { duration: 460, easing: EASE.open });
+  const close = async msg => {
+    anim(dim, [{opacity:1},{opacity:0}], { duration: 260, easing: EASE.smooth });
+    await anim(s, [{transform: s.style.transform || 'translateY(0)'},{transform:'translateY(110%)'}], { duration: 320, easing: EASE.in });
+    L.remove(); busy = false; if (msg) toast(msg);
+  };
+  dim.onclick = () => close();
+  s.querySelector('.v-close').onclick = e => { e.stopPropagation(); close(); };
+  s.querySelectorAll('.v-grid button').forEach(b => b.onclick = e => { ripple(e); close(`${b.dataset.k} 기록을 남겼어요`); });
+  // drag the sheet down to dismiss
+  let y0 = null, dy = 0;
+  s.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; s.setPointerCapture(e.pointerId); s.style.transition = 'none'; });
+  s.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, (e.clientY - y0) / (device.getBoundingClientRect().width / W)); s.style.transform = `translateY(${dy}px)`; });
+  s.addEventListener('pointerup', () => { if (y0 === null) return; y0 = null; s.style.transition = '';
+    if (dy > 90) close(); else s.animate([{ transform:`translateY(${dy}px)` }, { transform:'translateY(0)' }], { duration: 380, easing: EASE.settle }).onfinish = () => s.style.transform = ''; });
+}
+function toast(msg) {
+  const t = mk('div', 'v-toast', device); t.textContent = msg;
+  t.animate([{opacity:0, transform:'translate(-50%,12px)'},{opacity:1, transform:'translate(-50%,0)'}], { duration: 360, easing: EASE.settle, fill:'forwards' });
+  setTimeout(() => t.animate([{opacity:1},{opacity:0}], { duration: 300, fill:'forwards' }).onfinish = () => t.remove(), 1800);
+}
+
+
+/* ---------- build DOM ---------- */
+const el = {};
+function mk(tag, cls, parent, style) { const n = document.createElement(tag); if (cls) n.className = cls; if (style) Object.assign(n.style, style); if (parent) parent.appendChild(n); return n; }
+function tabbar(parent, tab) {
+  const tb = mk('div', 'tabbar', parent);
+  const pill = mk('div', 'pill', tb); pill.style.transform = `translateX(${TAB_X[tab]-3}px)`;
+  const icons = mk('img', '', tb); icons.src = IMG({home:'tab_home',care:'tab_care',explore:'tab_explore'}[tab]); icons.alt = '';
+  [['home',0],['care',66],['explore',133]].forEach(([t,x]) => { const b = mk('button','',tb,{left:x+'px'}); b.setAttribute('aria-label', t); b.onclick = e => { ripple(e); switchTab(t); }; });
+  return { tb, pill };
+}
+for (const [id, s] of Object.entries(SCREENS)) {
+  const n = mk('div', 'screen hidden', device); n.dataset.id = id;
+  let host = n; // where hotspots and live text go (inside the scroller for long screens)
+  if (s.scroll) { const sc = mk('div', 'scroller', n); host = mk('div', 'scroll-content', sc, { height: s.scroll+'px', backgroundImage:`url(${IMG(s.img)})` }); s.scroller = sc;
+    n.style.backgroundColor = '#F1F0EC'; }
+  else if (s.img) n.style.backgroundImage = `url(${IMG(s.img)})`;
+  if (s.html) { n.style.background = s.bg; n.classList.add('v'); n.innerHTML = s.html;
+    n.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || busy) return; ripple(e);
+      if (b.dataset.act === 'back') back(); else if (b.dataset.act === 'search-back') { stopAuto(); goTo('13','back'); } else if (b.dataset.act === 'toggle') b.classList.toggle('on'); }); }
+  if (s.texts) for (const [x,y,w,t,fs,st,lh,ls,c,al] of s.texts) mk('div', 'ttx', host, { left:x+'px', top:y+'px', width:w+'px', fontSize:fs+'px',
+      fontWeight:{Regular:400,Medium:500,SemiBold:600,Bold:700}[st], lineHeight:(fs*lh/100)+'px', letterSpacing:(ls/100)+'em', color:c, textAlign:al }).textContent = t;
+  if (s.card) { // separate card so it can flip; card image has 33.5px shadow bleed on the left
+    const c = mk('div', 'fx', n, { left: '13px', top: '198px', width: '377px', height: '426px', perspective: '1400px' });
+    const im = mk('img', '', c, { position:'absolute', left:'-33.6px', top:'0', width:'444.1px', height:'474.5px', pointerEvents:'none' }); im.src = IMG(s.card); im.alt='';
+    s.cardEl = c; s.cardImg = im;
+  }
+  if (s.layers === 'qcard') {
+    const c = mk('div', 'fx', n, { left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px', overflow:'hidden' });
+    const im = mk('img', '', c, { position:'absolute', left:'-18.35px', top:'0', width:'349.7px', height:'272.4px', pointerEvents:'none' }); im.src = IMG('qcard'); im.alt='';
+    s.qEl = c;
+  }
+  for (const [x,y,w,h,fn,cls] of (s.hot || [])) { const b = mk('button', 'hot' + (cls ? ' '+cls : ''), host, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' }); b.onclick = e => { if (busy || window.__swiped) return; ripple(e); fn(); }; }
+  if (s.labels) for (const [x,y,t1,t2] of s.labels) { const d = mk('div','lbl',host,{ left:x+'px', top:y+'px' }); mk('b','',d).textContent = t1; mk('i','',d).textContent = t2; }
+  if (s.tab) s.tabUI = tabbar(n, s.tab);
+  el[id] = n;
+}
+
+/* ---------- swipeable card decks: 질문 카드(Q) · 비슷한 사례(15) ---------- */
+const HEART = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg>';
+const DECKS = {
+  Q: { box: [13,203,377,440], dotsY: 751, depth: [[-8.5,-42.5,.955,-4],[7.5,-93.5,.82,4]],
+    cards: [
+      { img:'qc1', date:'5월 23일', q:'수면 중 <b>무호흡이</b><br><b>3번</b> 있었어요.<br>위험한 신호일까요?' },
+      { img:'qc2', date:'5월 27일', q:'한번씩 <b>두드러기가</b><br>올라오는데 괜찮을까요?' },
+      { img:'qc3', date:'5월 27일', q:'<b>낮잠이 2시간을</b><br>넘으면 깨워야 하나요?' },
+      { img:'qc4', date:'5월 26일', q:'<b>밤에 갑자기</b> 울며<br>깨는 일이 잦아요', shade:true },
+    ],
+    end: t => `<div class="dk-end-ic">${ICON.done}</div><b>질문카드를 모두 정리했어요</b>
+      <p>외래에서 물어볼 질문 ${t.ask}개 · 다음 진료로 ${t.later}개 · 넘긴 카드 ${t.skip}개</p>
+      <div class="dk-end-btns"><button data-end="care" class="pri">진료 탭으로</button><button data-end="again">처음부터 다시 보기</button></div>`,
+    render: c => `<div class="dk-face dk-q" style="background-image:url(${IMG(c.img)})">${c.shade ? '<i class="dk-shade"></i>' : ''}
+      <span class="dk-chip"><i></i>다이얼 기록 · ${c.date}</span><span class="dk-heart">${HEART}</span><p class="dk-qt">${c.q}</p></div>` },
+  '15': { box: [13,198,377,426], dotsY: 730, depth: [[11,-34.5,.936,-3],[-9,-60,.88,3]],
+    cards: [
+      { img:'case1', sim:'80% 유사', meta:'교정월령 2개월 · 퇴원 5주', t:'<b>34주에 태어난 아기</b>가<br>퇴원 2주 뒤 겪은 볼 발진이에요',
+        back:{ tags:['양 볼이 같아요','수유 직후 붉어짐'], age:'2개월', when:'수유 직후', born:['31주','34주'], sim:'비슷한 점 3개, 다른 점 1개', t:'<b>볼 발진 위치와 시기</b>가<br>서아와 비슷해요' } },
+      { img:'case2', sim:'70% 유사', meta:'교정월령 2개월 · 퇴원 3주', t:'<b>허벅지에 올라온 반점</b>이<br>사흘 만에 옅어졌어요',
+        back:{ tags:['허벅지 안쪽','기저귀 닿는 곳'], age:'2개월', when:'기저귀 간 뒤', born:['33주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>붉어진 시기와 월령</b>이<br>서아와 비슷해요' } },
+      { img:'case3', sim:'60% 유사', meta:'교정월령 3개월 · 퇴원 6주', t:'<b>팔에 생긴 동그란 반점</b>을<br>외래에서 확인받았어요',
+        back:{ tags:['팔 안쪽','동그란 반점'], age:'3개월', when:'목욕 후', born:['35주','34주'], sim:'비슷한 점 2개, 다른 점 2개', t:'<b>출생 주수와 피부 반응</b>이<br>서아와 비슷해요' } },
+    ],
+    end: t => `<div class="dk-end-ic">${ICON.done}</div><b>비슷한 사례를 모두 봤어요</b>
+      <p>질문카드로 보낸 사례 ${t.ask}개 · 넘긴 사례 ${t.skip}개</p>
+      <div class="dk-end-btns"><button data-end="q" class="pri">질문 카드 보기</button><button data-end="again">처음부터 다시 보기</button></div>`,
+    render: c => `<div class="dk-face dk-case"><div class="dk-photo" style="background-image:url(${IMG(c.img)})">
+        <span class="dk-chip"><i></i>부모 경험 사례</span><span class="dk-heart">${HEART}</span></div>
+        <div class="dk-row"><span class="dk-sim">${c.sim}</span><span class="dk-meta">${c.meta}</span></div><p class="dk-ct">${c.t}</p></div>
+      <div class="dk-face dk-back">
+        <div class="bk-tile bk-loc"><small>발진 위치</small><div class="bk-ph" style="background-image:url(${IMG(c.img)})"></div>
+          ${c.back.tags.map(t => `<span class="bk-tag"><i></i>${t}</span>`).join('')}</div>
+        <div class="bk-tile bk-r1"><small>교정월령</small><b>${c.back.age}</b><svg class="bk-sl" viewBox="0 0 56 30"><path d="M0 7h56M0 23h56" stroke="#E6DED8" stroke-width="2"/><path d="M30 7v16" stroke="#FF8A4C" stroke-width="2"/><circle cx="30" cy="7" r="4" fill="#FF8A4C"/><circle cx="30" cy="23" r="4" fill="#FF8A4C"/></svg></div>
+        <div class="bk-tile bk-r2"><small>붉어진 때</small><b>${c.back.when}</b><span class="bk-ic">${ICON.feed}<i></i></span></div>
+        <div class="bk-tile bk-r3"><small>출생 주수</small><em>다름</em><div class="bk-born"><span>${c.back.born[0]}</span><span>${c.back.born[1]}</span></div>
+          <svg class="bk-sl2" viewBox="0 0 56 30"><path d="M0 6h56M0 24h56" stroke="#D9D2CC" stroke-width="2"/><circle cx="16" cy="6" r="4" fill="#9E948D"/><circle cx="26" cy="24" r="4" fill="#fff"/></svg></div>
+        <div class="dk-row bk-row"><span class="dk-sim">${c.sim}</span><span class="dk-meta bk-meta">${c.back.sim}</span></div>
+        <p class="dk-ct bk-ct">${c.back.t}</p></div>` },
+};
+const deckState = {};
+function buildDeck(id) {
+  const D = DECKS[id], scr = el[id], [x,y,w,h] = D.box;
+  const wrap = mk('div', 'dk', scr, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' });
+  const cards = D.cards.map((c, i) => { const n = mk('div', 'dk-card', wrap); n.innerHTML = `<div class="dk-inner">${D.render(c)}</div>`; n.dataset.i = i; return n; });
+  const dots = mk('div', 'dk-dots', scr, { top: D.dotsY+'px' }); D.cards.forEach(() => mk('i', '', dots));
+  const end = mk('div', 'dk-end', scr, { left:x+'px', top:(y+40)+'px', width:w+'px' });
+  end.addEventListener('click', e => { const b = e.target.closest('[data-end]'); if (!b) return; ripple(e);
+    const a = b.dataset.end; if (a === 'again') restartDeck(id); else if (a === 'care') switchTab('care'); else if (a === 'q') go('Q','push'); else if (a === 'back') back(); });
+  const st = deckState[id] = { D, wrap, cards, dots, end, idx: 0, flipped: false, moving: false, tally: { skip:0, later:0, ask:0 } };
+  layoutDeck(id, false);
+  // drag to swipe
+  let sx = 0, sy = 0, dx = 0, drag = false, t0 = 0;
+  wrap.addEventListener('pointerdown', e => { if (busy || st.moving || st.idx >= st.cards.length) return; drag = true; sx = e.clientX; sy = e.clientY; dx = 0; t0 = performance.now(); wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e => { if (!drag) return; const k = deviceScale(); dx = (e.clientX - sx) / k; const dy = (e.clientY - sy) / k;
+    if (Math.abs(dx) < 4) return; const f = front(st); f.style.transition = 'none';
+    f.style.transform = `translate(${dx}px, ${dy * .15}px) rotate(${dx * .045}deg)`;
+    const p = Math.min(1, Math.abs(dx) / 160); peek(st, p); });
+  wrap.addEventListener('pointerup', e => { if (!drag) return; drag = false; const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+    if (Math.abs(dx) > 90 || (v > .6 && Math.abs(dx) > 30)) fling(id, Math.sign(dx));
+    else if (Math.abs(dx) < 6) tapCard(id);
+    else { const f = front(st); f.style.transition = `transform .5s ${EASE.settle}`; f.style.transform = ''; peek(st, 0, true); } });
+  wrap.addEventListener('pointercancel', () => { drag = false; layoutDeck(id, true); });
+}
+const deviceScale = () => device.getBoundingClientRect().width / W;
+const front = st => st.cards[Math.min(st.idx, st.cards.length - 1)];
+function slot(st, n) { return +n.dataset.i - st.idx; } // < 0 means the card has been put away
+function peek(st, p, animate) { st.cards.forEach(n => { const s = slot(st, n); if (s <= 0) return; const d = st.D.depth[s-1]; if (!d) return;
+  const dn = s === 1 ? [0,0,1,0] : st.D.depth[s-2]; const lerp = (a,b) => a + (b-a) * p;
+  n.style.transition = animate ? `transform .5s ${EASE.settle}` : 'none';
+  n.style.transform = `translate(${lerp(d[0],dn[0])}px, ${lerp(d[1],dn[1])}px) scale(${lerp(d[2],dn[2])}) rotate(${lerp(d[3],dn[3])}deg)`; }); }
+function layoutDeck(id, animate) {
+  const st = deckState[id];
+  st.cards.forEach(n => { const s = slot(st, n), d = st.D.depth[s-1];
+    if (s < 0) { n.style.display = 'none'; return; } n.style.display = '';
+    n.style.transition = animate ? `transform .62s ${EASE.open}, opacity .4s ${EASE.smooth}` : 'none';
+    n.style.zIndex = 10 - s; n.style.opacity = s <= st.D.depth.length ? 1 : 0; n.style.pointerEvents = s === 0 ? 'auto' : 'none';
+    n.style.transform = s === 0 ? '' : d ? `translate(${d[0]}px, ${d[1]}px) scale(${d[2]}) rotate(${d[3]}deg)` : 'translate(0,-100px) scale(.75)'; });
+  [...st.dots.children].forEach((d, i) => { d.classList.toggle('on', i === st.idx); d.classList.toggle('done', i < st.idx); });
+  const done = st.idx >= st.cards.length; st.dots.style.opacity = done ? 0 : 1;
+  st.end.classList.toggle('show', done); if (done) st.end.innerHTML = st.D.end(st.tally);
+}
+async function fling(id, dir, after, kind) {
+  const st = deckState[id]; if (st.moving || st.idx >= st.cards.length) return; st.moving = true;
+  if (st.flipped) await tapCard(id);
+  const f = front(st); f.style.transition = `transform .42s ${EASE.in}, opacity .42s ${EASE.in}`;
+  f.style.transform = `translate(${dir * 470}px, 30px) rotate(${dir * 18}deg)`; f.style.opacity = 0;
+  st.tally[kind || (dir < 0 ? 'skip' : 'ask')]++;
+  await new Promise(r => setTimeout(r, 300));
+  st.idx++;               // the card is put away for good — no endless loop
+  layoutDeck(id, true);
+  setTimeout(() => { st.moving = false; if (after) after(); }, 420);
+}
+function restartDeck(id) { const st = deckState[id]; st.idx = 0; st.tally = { skip:0, later:0, ask:0 };
+  st.cards.forEach((n, i) => { n.style.transition = 'none'; n.style.opacity = 0; n.style.display = ''; n.style.transform = 'translateY(40px) scale(.92)'; });
+  void st.wrap.offsetWidth; layoutDeck(id, true); }
+async function tapCard(id) {
+  const st = deckState[id]; if (!st.D.cards[0].back || st.idx >= st.cards.length) return;
+  const inner = front(st).querySelector('.dk-inner'), to = st.flipped ? 0 : 180, from = st.flipped ? 180 : 0;
+  st.flipped = !st.flipped;
+  const a = inner.animate([{ transform:`rotateY(${from}deg) scale(1)` }, { transform:`rotateY(${(from+to)/2}deg) scale(.93)`, offset:.5 }, { transform:`rotateY(${to}deg) scale(1)` }],
+    { duration: 760, easing: 'cubic-bezier(.45,.05,.25,1)', fill:'forwards' });
+  await a.finished; inner.style.transform = `rotateY(${to}deg)`; a.cancel();
+}
+function resetDeck(id) { const st = deckState[id]; if (!st) return; if (st.flipped) { front(st).querySelector('.dk-inner').style.transform = ''; st.flipped = false; } layoutDeck(id, false); }
+
+buildDeck('Q'); buildDeck('15');
+
+/* ---------- 진료 탭 카드 캐러셀: drag sideways, tap the front card to open ---------- */
+const CAR = [
+  { img:'cr2', icon:'cal', label:'다음 외래', sub:'5월 28일 목요일', num:'10:30', unit:'오전', go: () => go('10','push') },
+  { img:'cr1', icon:'q', label:'질문카드 확인', sub:'준비된 카드', num:'3', unit:'장', go: () => expandCard() },
+  { img:'cr3', icon:'ans', label:'지난 진료 답변', sub:'두드러기 · 무호흡 외', num:'9', unit:'개', go: () => go('AN','push') },
+];
+const CAR_IC = {
+  q: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.5h16v11H11l-4.5 3.5v-3.5H4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.2-.8.6-.8 1.1v.4M12 14.6v.1" stroke-linecap="round"/></svg>',
+  cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  ans: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7l4 4V19a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M9.5 12h5M9.5 15.5h3.5"/></svg>' };
+const ARROW = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M4 10 10 4M5 4h5v5"/></svg>';
+function buildCarousel() {
+  const scr = el['08'], S = SCREENS['08'];
+  const wrap = mk('div', 'cr', scr);
+  const cards = CAR.map((c, i) => { const n = mk('div', 'cr-card', wrap); n.style.backgroundImage = `url(${IMG(c.img)})`;
+    n.innerHTML = `<i class="cr-fade"></i><div class="cr-top">${CAR_IC[c.icon]}<span>${c.label}</span></div><span class="cr-go">${ARROW}</span>
+      <div class="cr-bot"><small>${c.sub}</small><div><b>${c.num}</b><u>${c.unit}</u></div></div>`; return n; });
+  const st = S.car = { wrap, cards, pos: 1, idx: 1 };
+  const STEP = 304, render = (p, anim) => cards.forEach((n, i) => { const o = i - p, ao = Math.min(1, Math.abs(o));
+    n.style.transition = anim ? `transform .55s ${EASE.settle}, filter .55s` : 'none';
+    n.style.transform = `translateX(${o * STEP}px) scale(${1 - .14 * ao})`; n.style.zIndex = 10 - Math.round(Math.abs(o) * 2);
+    n.classList.toggle('front', Math.abs(o) < .5); });
+  st.render = render; render(1, false);
+  let sx = 0, dx = 0, down = false, t0 = 0;
+  wrap.addEventListener('pointerdown', e => { if (busy) return; down = true; sx = e.clientX; dx = 0; t0 = performance.now(); wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e => { if (!down) return; dx = (e.clientX - sx) / deviceScale();
+    let p = st.idx - dx / STEP; if (p < 0) p = p / 3; if (p > CAR.length - 1) p = CAR.length - 1 + (p - CAR.length + 1) / 3; render(p, false); });
+  wrap.addEventListener('pointerup', e => { if (!down) return; down = false; const v = dx / Math.max(1, performance.now() - t0);
+    if (Math.abs(dx) < 6) { // tap
+      const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left) / deviceScale();
+      if (x < 45 && st.idx > 0) st.idx--; else if (x > 358 && st.idx < CAR.length - 1) st.idx++;
+      else { ripple(e); render(st.idx, true); CAR[st.idx].go(); return; }
+    } else { let t = Math.round(st.idx - dx / STEP); if ((Math.abs(v) > .35 && Math.abs(dx) > 25) || Math.abs(dx) > 60) t = st.idx - Math.sign(dx); st.idx = Math.max(0, Math.min(CAR.length - 1, t)); }
+    render(st.idx, true); });
+  wrap.addEventListener('pointercancel', () => { down = false; render(st.idx, true); });
+}
+buildCarousel();
+
+/* ---------- touch ripple ---------- */
+function ripple(e) {
+  const r = device.getBoundingClientRect(), s = r.width / W;
+  const x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+  const d = mk('div', 'ripple', device, { left: x+'px', top: y+'px' });
+  d.animate([{ transform:'scale(.3)', opacity:.9 }, { transform:'scale(1.5)', opacity:0 }], { duration: 520, easing: EASE.out }).onfinish = () => d.remove();
+}
+
+/* ---------- navigation engine ---------- */
+let cur = null, stack = [], busy = false, autoTimer = null;
+const show = id => el[id].classList.remove('hidden');
+const hide = id => { const n = el[id]; n.getAnimations().forEach(a => a.cancel()); n.classList.add('hidden'); n.style.transform = ''; n.style.opacity = ''; n.style.zIndex = ''; n.style.filter = ''; };
+const z = (id, v) => el[id].style.zIndex = v;
+// iOS keeps a layer rasterised at the scale it had when an animation started, so a scale-up stays blurry.
+// When an animation ends, write its end state as plain style and drop the animation so the layer re-renders sharp.
+const anim = (node, kf, opt) => node.animate(kf, Object.assign({ fill: 'forwards' }, opt)).finished;
+const SAFE_TOP = () => (window.__cropTop || 0) > 20 ? window.__cropTop + 8 : 11; // keep the pill clear of the phone's real status bar
+const TOPC = {};
+function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = TOPC[k] || (SCREENS[id] && SCREENS[id].bg); if (!c) return;
+  document.querySelector('meta[name=theme-color]').setAttribute('content', c); document.body.style.backgroundColor = c; }
+function settle(id) { tint(id); for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
+
+async function transition(from, to, kind) {
+  busy = true; show(to); const A = el[from], B = el[to];
+  const D = 420;
+  if (kind === 'push') { z(from,1); z(to,2);
+    await Promise.all([ anim(A, [{transform:'translateX(0)'},{transform:'translateX(-28%)', filter:'brightness(.96)'}], {duration:D, easing:EASE.open}),
+      anim(B, [{transform:'translateX(100%)', boxShadow:'-20px 0 40px rgba(0,0,0,.08)'},{transform:'translateX(0)', boxShadow:'-20px 0 40px rgba(0,0,0,0)'}], {duration:D, easing:EASE.open}) ]);
+  } else if (kind === 'back') { z(from,2); z(to,1);
+    await Promise.all([ anim(A, [{transform:'translateX(0)'},{transform:'translateX(100%)'}], {duration:D, easing:EASE.open}),
+      anim(B, [{transform:'translateX(-28%)', filter:'brightness(.96)'},{transform:'translateX(0)', filter:'brightness(1)'}], {duration:D, easing:EASE.open}) ]);
+  } else if (kind === 'up') { z(from,1); z(to,2);
+    await Promise.all([ anim(A, [{transform:'scale(1)'},{transform:'scale(.96)', filter:'brightness(.94)'}], {duration:480, easing:EASE.open}),
+      anim(B, [{transform:'translateY(100%)'},{transform:'translateY(0)'}], {duration:480, easing:EASE.open}) ]);
+  } else if (kind === 'down') { z(from,2); z(to,1);
+    await Promise.all([ anim(A, [{transform:'translateY(0)'},{transform:'translateY(100%)'}], {duration:440, easing:EASE.open}),
+      anim(B, [{transform:'scale(.96)', filter:'brightness(.94)'},{transform:'scale(1)', filter:'brightness(1)'}], {duration:440, easing:EASE.open}) ]);
+  } else { // fade / tab
+    z(from,1); z(to,2);
+    await anim(B, [{opacity:0, transform:'translateY(8px)'},{opacity:1, transform:'translateY(0)'}], {duration: kind==='slow' ? 600 : 360, easing:EASE.smooth});
+  }
+  settle(to);
+}
+async function go(to, kind = 'push', replace = false) { if (busy || to === cur) return; if (!replace) stack.push({ id: cur, kind }); await transition(cur, to, kind); }
+async function back() { if (busy) return; const prev = stack.pop(); if (!prev) return; const rev = { push:'back', up:'down', fade:'fade' }[prev.kind] || 'back'; await transition(cur, prev.id, rev); }
+async function goTo(id, kind) { if (busy) return; while (stack.length && stack[stack.length-1].id !== id) stack.pop(); stack.pop(); stopAuto(); await transition(cur, id, kind); }
+async function swap(id) { if (busy) return; await transition(cur, id, 'fade'); }
+function stopAuto() { clearTimeout(autoTimer); autoTimer = null; }
+
+async function switchTab(tab) {
+  const to = HUB[tab]; if (busy) return;
+  const fromTab = SCREENS[cur].tab; stack = []; stopAuto();
+  if (to === cur) return;
+  busy = true; show(to);
+  const pa = SCREENS[cur].tabUI?.pill, pb = SCREENS[to].tabUI.pill;
+  if (pb) { pb.style.transition = 'none'; pb.style.transform = `translateX(${TAB_X[fromTab]-3}px)`; pb.offsetWidth; pb.style.transition = ''; requestAnimationFrame(() => pb.style.transform = `translateX(${TAB_X[tab]-3}px)`); }
+  if (pa) pa.style.transform = `translateX(${TAB_X[tab]-3}px)`;
+  z(cur,1); z(to,2);
+  await anim(el[to], [{opacity:0},{opacity:1}], { duration: 420, easing: EASE.smooth });
+  if (pa) { const t = SCREENS[cur].tab; setTimeout(() => { pa.style.transition='none'; pa.style.transform = `translateX(${TAB_X[t]-3}px)`; pa.offsetWidth; pa.style.transition=''; }, 30); }
+  settle(to);
+}
+
+/* ---------- M1: 08 → 질문카드 card expand (from 「모션/진료 카드가 질문카드로 v2」) ---------- */
+async function expandCard() {
+  busy = true; stack.push({ id:'08', kind:'fade' });
+  const A = el['08'], Q = el['Q'], st = SCREENS['08'].car, src = st.cards[st.idx];
+  resetDeck('Q');
+  const card = mk('div', 'fx', device, { left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px', overflow:'hidden', zIndex:5,
+    backgroundImage: src.style.backgroundImage, backgroundSize:'cover', backgroundPosition:'center', boxShadow:'0 20px 40px rgba(90,60,40,.18)' });
+  src.style.visibility = 'hidden';
+  show('Q'); z('08',1); Q.style.zIndex = 6; Q.style.opacity = 0;
+  const T = 620;
+  anim(A, [{transform:'scale(1)', opacity:1},{transform:'scale(.95)', opacity:0}], { duration: T, easing: EASE.open });
+  anim(card, [{left:'45px', top:'202px', width:'313px', height:'244px', borderRadius:'25px'},{left:'13px', top:'203px', width:'377px', height:'440px', borderRadius:'32px'}], { duration: T, easing: EASE.open });
+  await new Promise(r => setTimeout(r, T*0.55));
+  await anim(Q, [{opacity:0},{opacity:1}], { duration: 360, easing: EASE.settle });
+  card.remove(); src.style.visibility = ''; Q.style.opacity = '';
+  settle('Q');
+}
+
+/* ---------- M2: 13 → 14 search bloom (from 「모션/검색창 등장 + 질문 합본」) then auto search ---------- */
+function blob(parent, style) { return mk('div', 'fx', parent, Object.assign({ borderRadius:'50%' }, style)); }
+async function bloom() {
+  busy = true; stack.push({ id:'13', kind:'fade' });
+  const A = el['13']; const cx = 201, cy = 743;
+  const glow = blob(device, { left:(cx-168)+'px', top:(cy-130)+'px', width:'336px', height:'260px', background:'radial-gradient(closest-side, rgba(255,140,77,.45), rgba(255,140,77,0))', filter:'blur(30px)', zIndex:5, opacity:0 });
+  const bl = blob(device, { left:(cx-130)+'px', top:(cy-130)+'px', width:'260px', height:'260px', background:'radial-gradient(closest-side, rgba(255,140,77,.5), rgba(255,209,179,.38) 45%, rgba(255,209,179,0))', filter:'blur(8px)', zIndex:6, opacity:0 });
+  const rp = blob(device, { left:(cx-78)+'px', top:(cy-78)+'px', width:'156px', height:'156px', border:'6px solid rgba(255,158,102,.9)', filter:'blur(1.5px)', zIndex:7, opacity:0 });
+  anim(glow, [{opacity:0},{opacity:1, offset:.35},{opacity:1, offset:.6},{opacity:0}], { duration: 950, easing: EASE.smooth });
+  anim(bl, [{opacity:0, transform:'scale(.1)'},{opacity:.9, transform:'scale(1.2)', offset:.35},{opacity:0, transform:'scale(2.6)'}], { duration: 850, delay:120, easing: EASE.open });
+  anim(rp, [{opacity:0, transform:'scale(.3)'},{opacity:.85, transform:'scale(1.4)', offset:.3},{opacity:0, transform:'scale(4.2)'}], { duration: 900, delay:180, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 520));
+  show('14a'); autoSearch(); z('13',1); z('14a',8);
+  await anim(el['14a'], [{opacity:0, transform:'scale(1.03)'},{opacity:1, transform:'scale(1)'}], { duration: 480, easing: EASE.settle });
+  glow.remove(); bl.remove(); rp.remove();
+  settle('14a');
+}
+/* ---------- M2: photos orbit around 서아, then the closest case comes forward ---------- */
+const M2P = [ // [img, x, y, w, h, rot] from Figma 「14 사례 탐색 중」 (top-left, size)
+  ['m2',117,203,86,107.5,-12], ['m3',278,185,70,87.5,8], ['m4',304,319,92,115,-6], ['m5',378,466,66,82.5,14], ['m6',241,534,84,105,-10],
+  ['m7',121,615,72,90,6], ['m8',14,481,90,112.5,-14], ['m9',-82,392,64,80,10], ['m10',-1,263,80,100,-8], ['m11',116,162,74,92.5,12] ];
+let m2run = null;
+function autoSearch() {
+  const root = el['14a'], stage = root.querySelector('.m2-stage'); stage.innerHTML = '';
+  root.classList.remove('found');
+  const C = [201, 437], t0 = performance.now();
+  const mkp = (img, w, h) => { const d = mk('div', 'm2-ph', stage, { width: w+'px', height: h+'px', backgroundImage: `url(${IMG(img)})` }); return d; };
+  const items = M2P.map(([img,x,y,w,h,r], i) => { const cx = x + w/2 - C[0], cy = y + h/2 - C[1];
+    return { n: mkp(img, w, h), w, h, r, rad: Math.hypot(cx, cy), ang: Math.atan2(cy, cx), op: i % 2 ? .78 : .95, delay: 80 + i * 55 }; });
+  // the matching case (Case/E) rides on the orbit too
+  const E = { n: mkp('m1', 92, 110), w: 92, h: 110, r: -6, rad: Math.hypot(303-201, 259-437), ang: Math.atan2(259-437, 303-201), op: 1, delay: 160, match: true };
+  items.push(E);
+  const me = mkp('m0', 109, 136); me.classList.add('me');
+  const bar = root.querySelector('.m2-bar i'), W0 = 180;
+  const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+  const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  let found = 0, foundAt = 0;
+  if (m2run) cancelAnimationFrame(m2run);
+  const loop = now => {
+    if (root.classList.contains('hidden')) { m2run = null; return; }
+    const t = (now - t0) / 1000;
+    bar.style.width = (W0 * Math.min(1, ease(t / 3.4))) + 'px';
+    const f = found ? easeIO(Math.min(1, (now - foundAt) / 1100)) : 0;
+    for (const it of items) {
+      const k = ease((t * 1000 - it.delay) / 750);                // fly out from behind 서아
+      const spin = t * 0.16 + Math.sin(t * .9 + it.rad) * .025;      // slow orbit
+      let r = it.rad * (.35 + .65 * k), a = it.ang + spin, x = C[0] + Math.cos(a) * r, y = C[1] + Math.sin(a) * r;
+      let rot = it.r + Math.sin(t * 1.3 + it.ang * 3) * 2.5, sc = .55 + .45 * k, op = it.op * k;
+      if (it.match) { const tx = 164 + 149/2, ty = 250 + 173/2; x += (tx - x) * f; y += (ty - y) * f; rot *= (1 - f); sc *= 1 + (149/92 - 1) * f; op = Math.max(op, f); it.n.style.zIndex = f > .05 ? 6 : 2; }
+      else if (found) { r = r * (1 + .45 * f); x = C[0] + Math.cos(a) * r; y = C[1] + Math.sin(a) * r; op *= 1 - .82 * f; it.n.style.filter = `blur(${(1.6 * f).toFixed(2)}px)`; }
+      it.n.style.opacity = op.toFixed(3);
+      it.n.style.transform = `translate(${(x - it.w/2).toFixed(1)}px, ${(y - it.h/2).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    }
+    const mx = C[0] + (93 + 149/2 - C[0]) * f, my = C[1] + (373 + 173/2 - C[1]) * f, ms = 1 + (149/109 - 1) * f + Math.sin(t * 2.2) * .012 * (1 - f);
+    me.style.transform = `translate(${(mx - 109/2).toFixed(1)}px, ${(my - 136/2).toFixed(1)}px) scale(${ms.toFixed(3)})`;
+    if (!found && t > 3.6) { found = 1; foundAt = now; root.classList.add('found'); }
+    m2run = requestAnimationFrame(loop);
+  };
+  m2run = requestAnimationFrame(loop);
+  stopAuto();
+  autoTimer = setTimeout(() => { if (cur !== '14a') return; go('15', 'fade', true); stack = [{ id:'13', kind:'fade' }]; }, 6600);
+  root.querySelector('.m2-stage').onclick = () => { if (root.classList.contains('found')) { stopAuto(); go('15','fade', true); stack = [{ id:'13', kind:'fade' }]; } };
+}
+
+/* ---------- M3: 15 ↔ 16 card flip (from 「G-2 코어 서비스 카드 뒤집기」) ---------- */
+async function flip(to) {
+  busy = true; const from = cur, a = SCREENS[from], b = SCREENS[to];
+  show(to); z(from,2); z(to,1);
+  b.cardEl.style.visibility = 'hidden';
+  // background crossfade underneath the flipping card
+  const half = 230;
+  anim(el[from], [{opacity:1},{opacity:0}], { duration: half*2, easing: EASE.smooth });
+  await anim(a.cardImg, [{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}], { duration: half, easing: EASE.in });
+  a.cardImg.style.visibility = 'hidden';
+  const ghost = b.cardEl.cloneNode(true); ghost.style.visibility=''; ghost.style.zIndex = 9; device.appendChild(ghost);
+  const gi = ghost.querySelector('img');
+  await anim(gi, [{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}], { duration: half, easing: EASE.out });
+  b.cardEl.style.visibility = ''; ghost.remove(); a.cardImg.style.visibility = ''; a.cardImg.getAnimations().forEach(x=>x.cancel());
+  el[from].getAnimations().forEach(x=>x.cancel());
+  settle(to);
+}
+
+/* ---------- E: 진료 답변 연동 — dial record arrives on the phone ---------- */
+async function sync() {
+  busy = true; stack = [];
+  const L = fadeTop(mk('div', 'fx', device, { inset:'0', zIndex:20, overflow:'hidden' }));
+  const P = mk('div', 'fx', device, { inset:'0', zIndex:21 }); // pills sit outside the faded layer
+  const ct = window.__cropTop || 0, base = ct >= 20 ? mk('div', 'fx', device, { left:'0', right:'0', top:'0', height:(ct + 70)+'px', zIndex:19, opacity:0,
+    background:`linear-gradient(to bottom, ${TOPC.s01 || '#F1F0EC'} ${ct + 30}px, transparent)` }) : null;
+  if (base) anim(base, [{opacity:0},{opacity:1}], { duration: 400, easing: EASE.smooth });
+  const dim = mk('div', 'fx', L, { inset:'0', background:'rgba(40,24,14,.18)', opacity:0 });
+  const apricot = blob(L, { left:'-79px', top:'-120px', width:'560px', height:'320px', background:'radial-gradient(closest-side, rgba(255,160,105,1), rgba(255,170,120,0))', filter:'blur(14px)', opacity:0 });
+  const white = blob(L, { left:'51px', top:'-40px', width:'300px', height:'140px', background:'radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,0))', filter:'blur(10px)', opacity:0 });
+  // E2 빛 번짐
+  anim(dim, [{opacity:0},{opacity:1}], { duration: 500, easing: EASE.open });
+  anim(apricot, [{opacity:0, transform:'scale(.2)'},{opacity:.85, transform:'scale(1)'}], { duration: 700, delay:60, easing: EASE.open });
+  await anim(white, [{opacity:0, transform:'scale(.3)'},{opacity:.95, transform:'scale(1)'}], { duration: 650, delay:150, easing: EASE.open });
+  // E3 물결
+  const wave = (d, c, w) => blob(L, { left:(201-d/2)+'px', top:(-d/2+40)+'px', width:d+'px', height:d+'px', border:`${w}px solid ${c}`, filter:'blur(6px)', opacity:0 });
+  const w1 = wave(1150,'rgba(255,190,150,.9)',90), w2 = wave(1090,'rgba(255,255,255,.85)',10), w3 = wave(1120,'rgba(255,214,170,.9)',24);
+  [w1,w2,w3].forEach((w,i) => anim(w, [{opacity:0, transform:'scale(.2)'},{opacity:1, transform:'scale(.7)', offset:.5},{opacity:.9, transform:'scale(1)'}], { duration: 900, delay: i*60, easing: EASE.open }));
+  await new Promise(r => setTimeout(r, 560));
+  // E4 그라데이션 배경 + 알약 연동 중
+  const bg = mk('div', 'fx', L, { inset:'-24px', opacity:0, background:
+    'radial-gradient(60% 40% at 80% 18%, #F9A679 0%, rgba(249,166,121,0) 70%), radial-gradient(70% 40% at 15% 85%, #FBCB9E 0%, rgba(251,203,158,0) 70%), radial-gradient(60% 30% at 90% 92%, #F5D2C0 0%, rgba(245,210,192,0) 70%), linear-gradient(180deg, #F6C6A8 0%, #F3B49A 38%, #F8BC8C 55%, #F9C99E 100%)' });
+  await anim(bg, [{opacity:0},{opacity:1}], { duration: 480, easing: EASE.smooth });
+  [dim, apricot, white, w1, w2, w3].forEach(n => n.remove());
+  const PT = SAFE_TOP();
+  const pill = mk('img', 'fx', P, { left:'20px', top:PT+'px', width:'362px', height:'85px' }); pill.src = IMG('pill_sync');
+  // grow from a small island by size (not scale) so the image stays crisp on iPhone
+  await anim(pill, [{left:'138px', top:PT+'px', width:'126px', height:'30px', opacity:.4},{left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:1}], { duration: 520, easing: EASE.settle });
+  bg.animate([{transform:'translate(0,0)'},{transform:'translate(-10px,8px)'}], { duration: 2600, easing:'linear', fill:'forwards' });
+  await new Promise(r => setTimeout(r, 480));
+  // E5 받은 화면 펼쳐짐 + 연동 완료
+  const done = mk('img', 'fx', P, { left:'20px', top:PT+'px', width:'362px', height:'85px', opacity:0 }); done.src = IMG('pill_synced');
+  anim(done, [{opacity:0},{opacity:1}], { duration: 300, easing: EASE.smooth });
+  const mini = mk('div', 'fx', L, { left:'88px', top:(PT+102)+'px', width:'225px', height:'489px', borderRadius:'26px', overflow:'hidden', boxShadow:'0 24px 50px rgba(150,80,40,.25)', backgroundImage:`url(${IMG('s11a')})`, backgroundSize:'225px auto', backgroundPosition:'top', opacity:0 });
+  await anim(mini, [{opacity:0, transform:'translateY(40px) scale(.6)'},{opacity:.95, transform:'translateY(0) scale(1)'}], { duration: 650, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 350));
+  // unfold to the real 11 screen
+  show('11a'); el['11a'].style.zIndex = 30; el['11a'].style.opacity = 0;
+  anim(mini, [{left:'88px', top:(PT+102)+'px', width:'225px', height:'489px', borderRadius:'26px', backgroundSize:'225px auto'},{left:'0px', top:'0px', width:'402px', height:'874px', borderRadius:'0px', backgroundSize:'402px auto'}], { duration: 560, easing: EASE.open });
+  await new Promise(r => setTimeout(r, 380));
+  await anim(el['11a'], [{opacity:0},{opacity:1}], { duration: 260, easing: EASE.smooth });
+  anim(pill, [{opacity:1},{opacity:0}], { duration: 200 }); await anim(done, [{opacity:1, transform:'scale(1)'},{opacity:0, transform:'scale(.6) translateY(-20px)'}], { duration: 360, easing: EASE.in });
+  L.remove(); P.remove(); if (base) base.remove(); el['11a'].style.opacity = '';
+  stack = [{ id:'01', kind:'push' }];
+  settle('11a');
+}
+
+
+/* ---------- swipes: left-edge swipe goes back · swipe sideways between the three tabs ---------- */
+(() => { let sx, sy, ok = false;
+  device.addEventListener('pointerdown', e => { ok = !e.target.closest('.dk, .v-sheet, .cr'); const r = device.getBoundingClientRect(), k = r.width / W;
+    sx = (e.clientX - r.left) / k; sy = (e.clientY - r.top) / k; }, true);
+  device.addEventListener('pointerup', e => { if (!ok || busy) return; ok = false; const r = device.getBoundingClientRect(), k = r.width / W;
+    const dx = (e.clientX - r.left) / k - sx, dy = (e.clientY - r.top) / k - sy;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    window.__swiped = true; setTimeout(() => window.__swiped = false, 350);
+    const s = SCREENS[cur], order = ['home','care','explore'];
+    if (s && s.tab && HUB[s.tab] === cur) { const i = order.indexOf(s.tab) + (dx < 0 ? 1 : -1); if (order[i]) switchTab(order[i]); }
+    else if (dx > 0 && sx < 60) back();
+  }, true);
+})();
+
+/* ---------- boot: preload every image, then fade in the home screen ---------- */
+const ALL = [...new Set(Object.values(SCREENS).map(s => s.img).filter(Boolean).concat(['card15','card16','qcard','tab_home','tab_care','tab_explore','pill_sync','pill_synced','th1','th2','th3','logo','qc1','qc2','qc3','qc4','cr1','cr2','cr3','case1','case2','case3','m0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11']))];
+Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = IMG(k); })).concat([400,500,600,700].map(w => document.fonts.load(`${w} 16px PretendardApp`, '가나').catch(() => {})))).then(() => {
+  for (const k of ALL) { try { const i = new Image(); i.src = IMG(k); const c = document.createElement('canvas'); c.width = 1; c.height = 1;
+    const x = c.getContext('2d'); x.drawImage(i, 10, 125, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+    TOPC[k] = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) {} }
+  show('01'); cur = '01'; tint('01');
+  const l = document.getElementById('loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 520);
+  el['01'].animate([{opacity:0, transform:'scale(.98)'},{opacity:1, transform:'scale(1)'}], { duration: 600, easing: EASE.settle });
+});
+// keyboard back (Esc) for desktop demos
+addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+</script>
+</body>
+</html>
