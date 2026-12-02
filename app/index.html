@@ -331,7 +331,7 @@
   /* gallery sheet */
   .gal { padding-bottom: 22px; }
   .gal-tabs { display: flex; gap: 16px; margin-top: 14px; font-size: 14px; color: rgba(75,64,59,.4); } .gal-tabs .on { color: #4B403B; font-weight: 600; }
-  .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+  .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; }
   .gal-grid button { position: relative; aspect-ratio: 1; border: 0; border-radius: 14px; background-size: cover; background-position: center; cursor: pointer; transition: transform .2s; }
   .gal-grid button em { position: absolute; left: 7px; bottom: 6px; font-style: normal; font-size: 10.5px; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
   .gal-grid button.on { outline: 3px solid #FF8C4D; outline-offset: -3px; transform: scale(.96); }
@@ -1112,7 +1112,7 @@ let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d
     ph.style.opacity = 0; clearInterval(typer); let n = 0; typed.textContent = ''; typer = setInterval(() => { typed.textContent = r.q.slice(0, ++n); if (n >= r.q.length) clearInterval(typer); }, 28);
     searchRecord = r; };
   window.resetExplore = () => { recSel = -1; draw(); empty.style.opacity = 1; [photo, tTitle, tMeta, tChip && tChip.parentElement].forEach(n => n && (n.style.opacity = 0)); ph.style.opacity = 1; typed.textContent = ''; chips.innerHTML = ''; searchRecord = null; };
-  strip.addEventListener('click', e => { const b = e.target.closest('.rec'); if (!b || busy) return; ripple(e); if (b.dataset.i === 'add') gallery(g => { records.push(g); select(records.length - 1); strip.scrollLeft = 9999; }); else select(+b.dataset.i); });
+  strip.addEventListener('click', e => { const b = e.target.closest('.rec'); if (!b || busy) return; ripple(e); if (b.dataset.i === 'add') { resetExplore(); gallery(g => { records.push(g); select(records.length - 1); strip.scrollLeft = 9999; }); } else select(+b.dataset.i); });
   chips.addEventListener('click', e => { if (!e.target.closest('button') || busy) return; ripple(e); if (!searchRecord) return toast('먼저 나의 기록에서 사진을 골라주세요'); bloom(); });
   hot(scr, 340, 724, 38, 38, () => { if (!searchRecord) return toast('먼저 나의 기록에서 사진을 골라주세요'); bloom(); }, 'round');
   ['Record/1', 'Record/2', 'Record/3', 'Record/추가'].forEach(n => { const r = $n(scr, n); if (r) r.style.display = 'none'; });
@@ -1122,7 +1122,6 @@ function gallery(pick) {
   const L = mk('div', 'fx', device, { inset: '0', zIndex: 60, pointerEvents: 'auto' }); const dim = fadeTop(mk('div', 'fx', L, { inset: '0', background: 'rgba(40,24,14,.28)' }));
   const s = mk('div', 'v-sheet gal', L);
   s.innerHTML = `<i class="v-handle"></i><button class="v-close" aria-label="닫기">${ICON.close}</button><div class="v-sheet-t">사진 보관함</div><div class="v-sheet-s">서아 사진을 고르면 그 기록으로 사례를 찾아요</div>
-    <div class="gal-tabs"><span class="on">최근</span><span>다이얼 기록</span><span>즐겨찾기</span></div>
     <div class="gal-grid">${GALLERY.map((g, i) => `<button data-i="${i}" style="background-image:url(${PIMG(g.img)})"><em class="num">${['오늘','어제','5/26','5/14','5/12','오늘'][i]}</em></button>`).join('')}</div>
     <button class="gal-ok" disabled>사진을 골라주세요</button>`;
   anim(dim, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE.smooth });
