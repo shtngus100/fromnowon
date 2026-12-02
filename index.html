@@ -42,6 +42,9 @@
 
   main{width:100%;background:#fff}
   section{background:#fff;width:100%}
+  /* QA Work 기준: 1440 이상에서 텍스트·캐러셀 블럭은 1440 폭 가운데, 이미지·영상 블럭은 화면 꽉 채움 */
+  .z2,.a2,.b2,.b5,.i1{max-width:1440px;margin-left:auto;margin-right:auto}
+  br.ge1440{display:none}
 
   /* 공통 텍스트 · 모바일(390) 기본값 */
   .t-cap{font-family:var(--en);font-weight:400;font-size:13px;line-height:1.5;color:var(--secondary)}
@@ -145,6 +148,13 @@
     .e1-tx{padding:40px 100px 40px 0}
     .i1{padding:40px 20px}
   }
+  /* ── 1440 이상 (QA Work 1440/1920) ── */
+  @media (min-width:1440px){
+    br.lt1440{display:none}
+    br.ge1440{display:inline}
+    .b5{min-height:160px;align-items:center}
+    .i1{min-height:854px;justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -160,8 +170,8 @@
   <div class="z2-row">
     <div class="z2-left">
       <div class="z2-sum">
-        <p class="t-title">NICU 퇴원 이후,<br>병원과 집 사이의 돌봄 공백을<br>잇는 이른둥이 연속 케어 시스템</p>
-        <p class="z2-eng">Bridging the Care Gap<br>Beyond the NICU</p>
+        <p class="t-title">NICU 퇴원 이후,<br class="lt1440"> 병원과 집 사이의 돌봄 공백을<br class="lt1440"> 잇는<br class="ge1440"> 이른둥이 연속 케어 시스템</p>
+        <p class="z2-eng">Bridging the Care Gap<br class="lt1440"> Beyond the NICU</p>
       </div>
       <p class="z2-names">정희윤, 조소연, 황수현</p>
     </div>
