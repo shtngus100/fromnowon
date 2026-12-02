@@ -429,7 +429,7 @@ const SCREENS = {
             [12,462,183,168, () => go('09','push')], [207,462,182,168, () => go('10','push')],
             [12,646,377,127, () => go('11a','push')], [318,104,72,72, () => go('11b','push')] ] },
   '09':  { dom: '09', tab: 'care', scroll: 965, hot: [ [12,66,38,38, () => back(), 'round'],
-            [12,196,377,186, () => { recTab('수면'); go('R','push'); }], [12,398,182,130, () => { recTab('수유'); go('R','push'); }],
+            [12,196,377,186, () => { recTab('수유'); go('R','push'); }], [12,398,182,130, () => { recTab('수면'); go('R','push'); }],
             [207,398,182,130, () => { growTab('체중'); go('G','push'); }], [12,544,377,130, () => go('11b','push')],
             [12,726,377,65, () => { recTab('수유'); go('R','push'); }], [12,804,377,65, () => { growTab('체중'); go('G','push'); }] ] },
   '10':  { dom: '10', hot: [ [24,66,38,38, () => back(), 'round'] ] },
@@ -848,38 +848,71 @@ const ADD = {
   '배변': { label:'대변', v:1, step:1, unit:'회', min:1, max:5, note:'오늘 2번째 배변 · 다이얼을 돌려 횟수를 맞춰요', range:'평소 하루 1–3회', s:[['지난번','11:20'],['하루 평균','2회'],['오늘 합계','1회']] },
   '체온': { label:'겨드랑이', v:36.8, step:.1, unit:'℃', min:35.5, max:38.5, note:'다이얼을 돌려 체온을 맞춰요', range:'정상 범위 36.5–37.5℃', s:[['지난번','36.7℃'],['하루 평균','36.8℃'],['오늘 최고','36.9℃']] },
 };
-let addKind = '수유', addVal = 120;
+let addKind = '수유', addVal = 120, addTime = '14:20';
+const TICK = { '수유': 20, '수면': .5, '투약': 1, '배변': 1, '체온': .5 };
+const lfmt = (k, v) => k === '체온' ? v.toFixed(1) : (+v.toFixed(2)).toString();
 (() => { const scr = el['03']; const segs = Object.keys(ADD).map(k => $n(scr, 'Seg/' + k));
   const on = segs[0], off = segs[1]; const ON = { bg: on.style.background, op: on.querySelector('.tx').style.opacity }, OFF = { bg: off.style.background, op: off.querySelector('.tx').style.opacity || '0.5' };
   const card = $n(scr, 'Card/양 게이지'); const T = n => $n(card, n);
   const val = T('120'), unit = T('ml'), note = T('오늘 4번째 수유 · 다이얼을 돌려 양을 맞춰요'), label = T('분유'), range = T('Dial/Range');
   const stats = [['지난번','110ml'],['하루 평균','115ml'],['오늘 합계','360ml']].map(([a, b]) => [T(a), T(b)]);
   const win = T('Dial/Window'); const inner = win && win.firstElementChild;
-  const fmt = v => { const d = ADD[addKind].step < 1 ? (ADD[addKind].step < .2 ? 1 : 2) : 0; return (+v.toFixed(d)).toString(); };
-  const u0 = parseFloat(unit.style.left), v0 = parseFloat(val.style.left);
-  const paint = () => { const a = ADD[addKind]; setText(val, fmt(addVal)); setText(unit, a.unit); requestAnimationFrame(() => { const sp = val.querySelector('span'); if (sp) unit.style.left = (v0 + sp.getBoundingClientRect().width / deviceScale() + 8) + 'px'; }); setText(note, a.note); setText(label, a.label); setText(range, a.range);
-    stats.forEach(([x, y], i) => { setText(x, a.s[i][0]); setText(y, a.s[i][1]); }); };
+  // big number + unit share one baseline row, so the unit always sits right after the value
+  const vsp = val.querySelector('span'), vrow = vsp.parentElement; val.style.width = '320px';
+  Object.assign(vrow.style, { display: 'flex', alignItems: 'baseline', whiteSpace: 'nowrap' });
+  const usp = unit.querySelector('span').cloneNode(true); usp.style.marginLeft = '8px'; usp.style.opacity = '.75'; vrow.appendChild(usp); unit.style.display = 'none';
+  const ctx = document.createElement('canvas').getContext('2d');
+  const fitVal = () => { let fs = 84; ctx.font = `500 ${fs}px ui-rounded, 'SF Pro Rounded', PretendardApp, sans-serif`;
+    const w = ctx.measureText(vsp.textContent).width; ctx.font = `400 18px PretendardApp, sans-serif`; const uw = ctx.measureText(usp.textContent).width + 8;
+    if (w + uw > 300) fs = Math.max(56, Math.floor(84 * (300 - uw) / w)); vsp.style.fontSize = fs + 'px'; };
+  // dial labels: 14 labels 18° apart, Label/120 at the top centre
+  const LW = 44; const labels = [];
+  for (let i = 0; i < 14; i++) { const n = T('Label/' + i * 20); if (!n) continue;
+    const m = /rotate\((-?[\d.]+)deg\)/.exec(n.style.transform || ''); const th = (m ? +m[1] : 0) * Math.PI / 180; const w0 = parseFloat(n.style.width);
+    const sh = (LW - w0) / 2; n.style.left = (parseFloat(n.style.left) - sh * Math.cos(th)) + 'px'; n.style.top = (parseFloat(n.style.top) - sh * Math.sin(th)) + 'px';
+    if (!m) n.style.transformOrigin = '0 0'; n.style.width = LW + 'px'; n.style.textAlign = 'center'; labels.push([i, n]); }
+  let rot = 0;
+  const paintDial = () => { const k = addKind, a = ADD[k], t = TICK[k]; const c = Math.round(addVal / t) * t;
+    labels.forEach(([i, n]) => { const v = c + (i - 6) * t; const ok = v >= a.min - 1e-6 && v <= a.max + 1e-6 && v >= 0;
+      setText(n, ok ? lfmt(k, v) : ''); });
+    rot = -(addVal - c) / t * 18; if (inner) inner.style.transform = `rotate(${rot}deg)`; };
+  const paint = () => { const a = ADD[addKind]; vsp.textContent = lfmt(addKind === '체온' ? '체온' : addKind, addVal); usp.textContent = a.unit; fitVal();
+    setText(note, a.note); setText(label, a.label); setText(range, a.range);
+    stats.forEach(([x, y], i) => { setText(x, a.s[i][0]); setText(y, a.s[i][1]); }); paintDial(); };
   segs.forEach((s, i) => { s.style.cursor = 'pointer'; s.addEventListener('click', e => { ripple(e); addKind = Object.keys(ADD)[i]; addVal = ADD[addKind].v;
     segs.forEach(x => { const o = x === s; x.style.background = o ? ON.bg : OFF.bg; x.querySelector('.tx').style.opacity = o ? '' : OFF.op; x.querySelectorAll('span').forEach(sp => sp.style.color = o ? '#fff' : ''); });
-    paint(); val.animate([{ transform: 'translateY(6px)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE.settle }); }); });
-  const nudge = d => { const a = ADD[addKind]; addVal = Math.max(a.min, Math.min(a.max, addVal + d * a.step)); paint();
-    if (inner) { inner.style.transition = 'none'; inner.style.transform = `rotate(${-d * 4}deg)`; inner.getBoundingClientRect(); inner.style.transition = `transform .5s ${EASE.settle}`; inner.style.transform = ''; }
-    if (navigator.vibrate) navigator.vibrate(4); };
-  // tap left/right half or drag sideways on the dial
+    paint(); val.animate([{ transform: 'translateY(6px)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE.settle });
+    if (inner) inner.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 360, easing: EASE.settle }); }); });
+  const nudge = d => { const a = ADD[addKind]; const nv = Math.max(a.min, Math.min(a.max, +(addVal + d * a.step).toFixed(3))); if (nv === addVal) return false; addVal = nv; paint();
+    if (navigator.vibrate) navigator.vibrate(4); return true; };
+  // drag sideways on the dial (1 step per 14px) or tap left/right half
   let x0 = null, acc = 0;
   const dz = mk('div', 'drag-zone', scr, { left: '24px', top: '418px', width: '354px', height: '150px' });
-  dz.addEventListener('pointerdown', e => { x0 = e.clientX; acc = 0; dz.setPointerCapture(e.pointerId); });
-  dz.addEventListener('pointermove', e => { if (x0 === null) return; const dx = (e.clientX - x0) / deviceScale(); const steps = Math.trunc((dx - acc) / 14); if (steps) { acc += steps * 14; nudge(-steps); } if (inner) inner.style.transform = `rotate(${(dx - acc) * -.25}deg)`; });
-  dz.addEventListener('pointerup', e => { const moved = Math.abs((e.clientX - x0) / deviceScale()) > 6; x0 = null; if (inner) { inner.style.transition = `transform .4s ${EASE.settle}`; inner.style.transform = ''; }
+  dz.addEventListener('pointerdown', e => { x0 = e.clientX; acc = 0; dz.setPointerCapture(e.pointerId); if (inner) inner.style.transition = 'none'; });
+  dz.addEventListener('pointermove', e => { if (x0 === null) return; const dx = (e.clientX - x0) / deviceScale(); const steps = Math.trunc((dx - acc) / 14);
+    if (steps) { acc += steps * 14; nudge(-steps); } });
+  dz.addEventListener('pointerup', e => { const moved = Math.abs((e.clientX - x0) / deviceScale()) > 6; x0 = null;
     if (!moved) { const r = dz.getBoundingClientRect(); nudge(e.clientX < r.left + r.width / 2 ? -1 : 1); } });
-  hot(scr, 294, 673, 74, 50, () => saveRecord(), 'round');
+  // 시각: editable time (native wheel picker on iPhone)
+  const row = $n(scr, 'Row/시각'), tt = $n(row, '오늘 14:20'); tt.style.width = '140px';
+  const ti = mk('input', 'time-in', scr, { position: 'absolute', left: '24px', top: '668px', width: '262px', height: '60px', opacity: 0, zIndex: 6, border: 0, padding: 0, margin: 0, fontSize: '16px', cursor: 'pointer' });
+  ti.type = 'time'; ti.value = addTime;
+  const setTime = () => { if (!ti.value) return; addTime = ti.value; setText(tt, '오늘 ' + addTime); tt.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 260 }); };
+  ti.addEventListener('change', setTime); ti.addEventListener('input', setTime);
+  ti.addEventListener('click', () => { try { ti.showPicker && ti.showPicker(); } catch (e) {} });
+  // 저장: concentric inside the row — 6px on every side, label centred
+  const btn = $n(scr, 'Btn/저장'); Object.assign(btn.style, { left: '298px', top: '674px', width: '74px', height: '48px', borderRadius: '24px' });
+  const bt = $n(btn, '저장'); Object.assign(bt.style, { top: '0', height: '48px', justifyContent: 'center' });
+  hot(scr, 298, 674, 74, 48, () => saveRecord(), 'round');
   paint();
 })();
+/* 13 · status chips: even 8px gaps */
+(() => { let x = 12.5; ['Chip/교정월령 2개월', 'Chip/재택케어 중', 'Chip/관심 증상 · 피부'].forEach(n => { const c = $n(el['13'], n); if (!c) return; c.style.left = x + 'px'; x += parseFloat(c.style.width) + 8; }); })();
 async function saveRecord() {
-  const a = ADD[addKind], v = (+addVal.toFixed(a.step < 1 ? 2 : 0)) + a.unit;
+  const a = ADD[addKind], v = lfmt(addKind, addVal) + a.unit;
   island('pill_saving', 'pill_saved', 900);
   await back(); if (cur === '02') await new Promise(r => setTimeout(r, 150));
-  toast(`${addKind} ${v} 기록했어요`);
+  toast(`${addTime} ${addKind} ${v} 기록했어요`);
 }
 async function island(a, b, ms) { const P = mk('div', 'fx', device, { inset: '0', zIndex: 70, pointerEvents: 'none' }); const PT = SAFE_TOP();
   const p = mk('img', 'fx', P, { left: '20px', top: PT + 'px', width: '362px', height: '85px' }); p.src = IMG(a);
