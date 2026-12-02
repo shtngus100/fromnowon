@@ -929,6 +929,13 @@ const lfmt = (k, v) => k === '체온' ? v.toFixed(1) : (+v.toFixed(2)).toString(
   const ext = cols.map(c => [Math.min(...c.map(n => parseFloat(n.style.left))), Math.max(...c.map(n => parseFloat(n.style.left) + parseFloat(n.style.width)))]);
   const P = ext[0][0], ws = ext.map(([a, b]) => b - a), gap = (W - 2 * P - ws[0] - ws[1] - ws[2]) / 2;
   let x = P; cols.forEach((c, i) => { const dx = x - ext[i][0]; c.forEach(n => n.style.left = (parseFloat(n.style.left) + dx) + 'px'); x += ws[i] + gap; }); })();
+/* 11b · '질문 3장' chip: sized to its label and placed right after the title */
+(() => { const card = $n(el['11b'], 'Card/5월 28일 정기 외래'); if (!card) return; const title = $n(card, '5월 28일 정기 외래'), chip = $n(card, 'Chip/개수'); if (!title || !chip) return;
+  const row = title.querySelector('span').parentElement; title.style.width = '280px'; title.style.height = '20px';
+  Object.assign(row.style, { display: 'flex', alignItems: 'center', gap: '6px' });
+  const tx = chip.firstElementChild; Object.assign(chip.style, { position: 'static', width: 'auto', height: '18px', padding: '0 8px', borderRadius: '9px', display: 'flex', alignItems: 'center', flex: 'none' });
+  Object.assign(tx.style, { position: 'static', width: 'auto', height: 'auto', display: 'block', lineHeight: '1' }); tx.querySelectorAll('div,span').forEach(n => n.style.lineHeight = '1');
+  row.appendChild(chip); })();
 async function saveRecord() {
   const a = ADD[addKind], v = lfmt(addKind, addVal) + a.unit;
   island('pill_saving', 'pill_saved', 900);
