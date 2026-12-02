@@ -15,7 +15,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/SUITE-Variable.woff2" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preload" as="image" href="media/1-z-1_img01.webp">
 <style>
   @font-face{font-family:"SUITE Variable";src:url(assets/fonts/SUITE-Variable.woff2) format("woff2-variations");font-weight:300 900;font-display:swap}
@@ -35,10 +34,11 @@
   button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
   a{color:inherit;text-decoration:none}
 
-  /* 기존 내비 (home · uxax · motion) 그대로 */
-  .site-nav{position:sticky;top:0;z-index:100;background:#fff;display:flex;gap:16px;padding:16px 20px;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;font-size:13px;line-height:1.6}
-  .site-nav a{opacity:.4}
-  .site-nav a:hover,.site-nav a[aria-current="page"]{opacity:1}
+  /* 내비 (home · uxax · motion) — 사이트 타이포·여백 규칙에 맞춤: 캡션 스타일(Inter Regular 13/16), 텍스트 블럭과 같은 좌우 여백 20/40/140, 1440 폭 가운데 */
+  .site-nav{position:sticky;top:0;z-index:100;background:#fff}
+  .site-nav-in{max-width:1440px;margin:0 auto;display:flex;gap:24px;padding:16px 20px;font-family:var(--en);font-weight:400;font-size:13px;line-height:1.5}
+  .site-nav a{color:var(--tertiary);transition:color .15s}
+  .site-nav a:hover,.site-nav a[aria-current="page"]{color:var(--primary)}
 
   main{width:100%;background:#fff}
   section{background:#fff;width:100%}
@@ -110,6 +110,7 @@
 
   /* ── 태블릿 744 ── */
   @media (min-width:744px){
+    .site-nav-in{padding:20px 40px;font-size:16px}
     .t-cap{font-size:16px}
     .t-title{font-size:28px}
     .t-body,.z2-body{font-size:18px}
@@ -133,6 +134,7 @@
   }
   /* ── 데스크톱 1024 ── */
   @media (min-width:1024px){
+    .site-nav-in{padding:20px 140px}
     .z1 img{aspect-ratio:16/9}
     .z2-in{padding:100px}
     .z2-row{flex-direction:row;gap:40px}
@@ -158,11 +160,11 @@
 </style>
 </head>
 <body>
-<nav class="site-nav">
+<nav class="site-nav"><div class="site-nav-in">
   <a href="/" aria-current="page">home</a>
   <a href="https://fromnowon-uxax.vercel.app">uxax</a>
   <a href="https://fromnowon-motion.vercel.app">motion</a>
-</nav>
+</div></nav>
 <main>
 <section class="z1"><img src="media/1-z-1_img01.webp" alt="from now on" loading="lazy" decoding="async"></section>
 <section class="z2"><div class="z2-in">
