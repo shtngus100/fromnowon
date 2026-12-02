@@ -1277,7 +1277,11 @@ function autoSearch() {
   root.classList.remove('found');
   const C = [201, 437], t0 = performance.now();
   const mkp = (img, w, h) => { const d = mk('div', 'm2-ph', stage, { width: w+'px', height: h+'px', backgroundImage: `url(${IMG(img)})` }); return d; };
-  const items = M2P.map(([img,x,y,w,h,r], i) => { const cx = x + w/2 - C[0], cy = y + h/2 - C[1];
+  // every orbit photo is a different baby/scene, never 서아's own record or the matching case
+  const POOL = ['p/29b701b3c0','p/59d6d26674','p/e7f7f1d7e0','p/d22b5b5683','p/e09102a473','p/935cfed206','p/a7433ffb23','p/7c153a193f','p/757b3af028','p/2f4f75bd05','p/c7c1c3c84d','p/8f71f16813','p/f4f5d14486','p/2adbec7996'];
+  const SAME = { 'p/a7433ffb23':['p/9ffe465d38','p/f337773327'], 'p/2adbec7996':['p/6c15f61df2'], 'p/c7c1c3c84d':['p/f288d0f517'], 'p/7c153a193f':['p/eeb8d7a05c','p/e0a933c588'] };
+  const skip = new Set(['p/' + M2_ME, DECKS['15'].cards[0].img]); const pics = POOL.filter(k => !skip.has(k) && !(SAME[k] || []).some(x => skip.has(x)));
+  const items = M2P.map(([_img,x,y,w,h,r], i) => { const img = pics[i % pics.length]; const cx = x + w/2 - C[0], cy = y + h/2 - C[1];
     return { n: mkp(img, w, h), w, h, r, rad: Math.hypot(cx, cy), ang: Math.atan2(cy, cx), op: i % 2 ? .78 : .95, delay: 80 + i * 55 }; });
   // the matching case (Case/E) rides on the orbit too
   const E = { n: mkp(DECKS['15'].cards[0].img, 92, 110), w: 92, h: 110, r: -6, rad: Math.hypot(303-201, 259-437), ang: Math.atan2(259-437, 303-201), op: 1, delay: 160, match: true };
