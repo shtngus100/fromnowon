@@ -918,6 +918,17 @@ const lfmt = (k, v) => k === '체온' ? v.toFixed(1) : (+v.toFixed(2)).toString(
 (() => { const card = $n(el['02'], 'Card/오늘 기록'); if (!card) return; const W = parseFloat(card.style.width), P = 24, CW = 80;
   [['수유','4회'],['수면','3회'],['투약','2회']].forEach(([a, b], i) => { const x = i === 0 ? P : i === 1 ? (W - CW) / 2 : W - P - CW, al = ['left','center','right'][i], fl = ['flex-start','center','flex-end'][i];
     [$n(card, a), $n(card, b)].forEach(n => { if (!n) return; Object.assign(n.style, { left: x + 'px', width: CW + 'px', textAlign: al, alignItems: fl }); }); }); })();
+/* 03 · 지난번/하루 평균/오늘 합계: left · centre · right like 02 */
+(() => { const card = $n(el['03'], 'Card/양 게이지'); if (!card) return; const W = parseFloat(card.style.width), P = 24, CW = 110;
+  [['지난번','110ml'],['하루 평균','115ml'],['오늘 합계','360ml']].forEach(([a, b], i) => { const x = i === 0 ? P : i === 1 ? (W - CW) / 2 : W - P - CW, al = ['left','center','right'][i], fl = ['flex-start','center','flex-end'][i];
+    [$n(card, a), $n(card, b)].forEach(n => { if (!n) return; Object.assign(n.style, { left: x + 'px', width: CW + 'px', textAlign: al, alignItems: fl }); }); }); })();
+/* 04 · 선택일 card: the three stat columns spread edge to edge */
+(() => { const card = $n(el['04'], 'Card/선택일'); if (!card) return; const W = parseFloat(card.style.width);
+  const kids = [...card.children].filter(n => { const t = parseFloat(n.style.top); return t >= 45 && t <= 150; });
+  const cols = [[], [], []]; kids.forEach(n => { const l = parseFloat(n.style.left); cols[l < 125 ? 0 : l < 235 ? 1 : 2].push(n); });
+  const ext = cols.map(c => [Math.min(...c.map(n => parseFloat(n.style.left))), Math.max(...c.map(n => parseFloat(n.style.left) + parseFloat(n.style.width)))]);
+  const P = ext[0][0], ws = ext.map(([a, b]) => b - a), gap = (W - 2 * P - ws[0] - ws[1] - ws[2]) / 2;
+  let x = P; cols.forEach((c, i) => { const dx = x - ext[i][0]; c.forEach(n => n.style.left = (parseFloat(n.style.left) + dx) + 'px'); x += ws[i] + gap; }); })();
 async function saveRecord() {
   const a = ADD[addKind], v = lfmt(addKind, addVal) + a.unit;
   island('pill_saving', 'pill_saved', 900);
