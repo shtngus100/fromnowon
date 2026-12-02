@@ -342,6 +342,7 @@
   /* edge swipe back */
   .edge-strip { position: absolute; left: 0; top: 0; width: 20px; height: 100%; z-index: 65; touch-action: none; }
   .edge-shade { position: absolute; inset: 0; background: rgba(30,20,14,.18); pointer-events: none; z-index: 1; }
+  #stage, #stage * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 </style>
 </head>
 <body>
@@ -1193,6 +1194,8 @@ function tint(id) { const k = SCREENS[id] && SCREENS[id].img, c = STATUSC[id] ||
 function settle(id) { tint(id); for (const k in el) if (k !== id) hide(k); el[id].getAnimations().forEach(a => a.cancel()); el[id].style.zIndex = ''; cur = id; busy = false; }
 
 async function transition(from, to, kind) {
+  // exhibition: a finished deck always comes back full, so the next visitor sees the cards again
+  { const st = deckState[to]; if (st && st.idx >= st.cards.length) { if (to === '15') rebuildDeck(to); else restartDeck(to); } }
   busy = true; show(to); const A = el[from], B = el[to];
   const D = 420;
   if (kind === 'push') { z(from,1); z(to,2);
