@@ -323,7 +323,7 @@
   .rec-empty i { width: 44px; height: 44px; border-radius: 16px; background: #FFF1E8; color: #FF8A4C; display: grid; place-items: center; margin-bottom: 6px; } .rec-empty i svg { width: 24px; height: 24px; }
   .rec-empty b { font-size: 16px; font-weight: 600; color: #4B403B; } .rec-empty span { font-size: 13px; color: rgba(75,64,59,.45); }
   [data-n="Card/선택 기록"] [data-n="Photo"], [data-n="Card/선택 기록"] .tx, [data-n="Chip/1차 판단"] { transition: opacity .35s; }
-  .rec-typed { position: absolute; left: 22px; top: 0; right: 60px; height: 52px; display: flex; align-items: center; font: 400 13.5px/1.3 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-typed { position: absolute; left: 22px; bottom: 0; right: 60px; padding: 16px 0; font: 400 13.5px/1.48 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.03em; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   .q-chips { position: absolute; left: 0; right: 0; top: 655px; height: 36px; padding: 0 12.5px; box-sizing: border-box; display: flex; gap: 8px; overflow-x: auto; z-index: 6; scrollbar-width: none; }
   .q-chips::-webkit-scrollbar { display: none; }
   .q-chips button { flex: none; height: 33px; padding: 0 14px; border: 0; border-radius: 16.5px; background: rgba(255,255,255,.9); color: rgba(75,64,59,.75); font: 500 13px/1 'PretendardApp', sans-serif; letter-spacing: -0.03em; box-shadow: 0 6px 14px rgba(64,46,31,.05); cursor: pointer; }
@@ -1128,6 +1128,8 @@ let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d
   const input = $n(scr, 'Input'), ph = $n(input, '궁금한 증상이나 상황을 입력해요'); const typed = mk('div', 'rec-typed', input);
   const chipRow = $n(scr, 'Q/질문 칩 · 가로 스크롤'); if (chipRow) chipRow.style.visibility = 'hidden';
   const chips = mk('div', 'q-chips', scr);
+  const sendB = $n(input, 'Btn/보내기'); input.style.transition = 'top .22s ease, height .22s ease'; if (sendB) sendB.style.transition = 'top .22s ease';
+  const grow = () => { const h = Math.max(52, Math.ceil(typed.offsetHeight)); input.style.height = h + 'px'; input.style.top = (769 - h) + 'px'; if (sendB) sendB.style.top = (h - 45) + 'px'; };
   const draw = () => { strip.innerHTML = records.map((r, i) => `<button class="rec${i === recSel ? ' on' : ''}" data-i="${i}" style="background-image:url(${PIMG(r.img)})">${i === recSel ? `<i>${ICON.check}</i>` : ''}</button>`).join('') + `<button class="rec add" data-i="add">${ICON.plus}</button>`; };
   let typer = null;
   const select = i => { recSel = i; draw(); const r = records[i];
@@ -1138,9 +1140,9 @@ let records = RECORDS.slice(), recSel = -1, searchRecord = null, M2_ME = 'a6ed0d
       Object.assign(cp.style, { left: '20px', top: '208px', height: '24px', borderRadius: '12px', width: w + 'px' }); Object.assign(tChip.style, { left: '10px', top: '0', height: '24px', justifyContent: 'center' });
       Object.assign(tMeta.style, { left: (20 + w + 8) + 'px', top: '214px', width: '240px', whiteSpace: 'nowrap' }); Object.assign(tTitle.style, { left: '20px', top: '244px', width: '337px' }); }
     chips.innerHTML = r.chips.map((c, j) => `<button class="${j ? '' : 'pri'}">${c}</button>`).join(''); chips.scrollLeft = 0;
-    ph.style.opacity = 0; clearInterval(typer); let n = 0; typed.textContent = ''; typer = setInterval(() => { typed.textContent = r.q.slice(0, ++n); if (n >= r.q.length) clearInterval(typer); }, 28);
+    ph.style.opacity = 0; clearInterval(typer); let n = 0; typed.textContent = ''; typer = setInterval(() => { typed.textContent = r.q.slice(0, ++n); grow(); if (n >= r.q.length) clearInterval(typer); }, 28);
     searchRecord = r; };
-  window.resetExplore = () => { recSel = -1; draw(); empty.style.opacity = 1; [photo, tTitle, tMeta, tChip && tChip.parentElement].forEach(n => n && (n.style.opacity = 0)); ph.style.opacity = 1; typed.textContent = ''; chips.innerHTML = ''; searchRecord = null; };
+  window.resetExplore = () => { recSel = -1; draw(); empty.style.opacity = 1; [photo, tTitle, tMeta, tChip && tChip.parentElement].forEach(n => n && (n.style.opacity = 0)); ph.style.opacity = 1; typed.textContent = ''; clearInterval(typer); input.style.height = '52px'; input.style.top = '717px'; if (sendB) sendB.style.top = '7px'; chips.innerHTML = ''; searchRecord = null; };
   strip.addEventListener('click', e => { const b = e.target.closest('.rec'); if (!b || busy) return; ripple(e); if (b.dataset.i === 'add') { resetExplore(); gallery(g => { records.push(g); select(records.length - 1); strip.scrollLeft = 9999; }); } else select(+b.dataset.i); });
   chips.addEventListener('click', e => { if (!e.target.closest('button') || busy) return; ripple(e); if (!searchRecord) return toast('먼저 나의 기록에서 사진을 골라주세요'); bloom(); });
   hot(scr, 340, 724, 38, 38, () => { if (!searchRecord) return toast('먼저 나의 기록에서 사진을 골라주세요'); bloom(); }, 'round');
