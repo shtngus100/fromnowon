@@ -281,9 +281,9 @@
   .ov-dim { position: absolute; inset: 0; background: rgba(30,22,18,.55); }
   .ov-dim.dv { background: rgba(36,28,24,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .doc-view { position: absolute; inset: 0; z-index: 70; font-family: 'PretendardApp', sans-serif; letter-spacing: -0.02em; }
-  .dv-bar { position: absolute; left: 0; right: 0; top: 66px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
-  .dv-bar b { font-weight: 600; } .dv-x { position: absolute; left: 14px; top: 0; width: 40px; height: 40px; border: 0; border-radius: 14px; background: rgba(255,255,255,.9); display: grid; place-items: center; cursor: pointer; }
-  .dv-pg { position: absolute; right: 14px; top: 8px; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.9); color: #4B403B; font-size: 12px; display: grid; place-items: center; }
+  .dv-bar { position: absolute; left: 0; right: 0; top: 66px; height: 38px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+  .dv-bar b { font-weight: 600; } .dv-x { position: absolute; left: 12.5px; top: 0; width: 38px; height: 38px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(64,46,31,.08); display: grid; place-items: center; cursor: pointer; }
+  .dv-pg { position: absolute; right: 12.5px; top: 7px; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(255,255,255,.9); color: #4B403B; font-size: 12px; display: grid; place-items: center; }
   .dv-paper { position: absolute; left: 22px; top: 124px; width: 358px; height: 632px; box-sizing: border-box; padding: 30px 26px; border-radius: 6px; color: #2d2a28;
     background: linear-gradient(180deg, #fffefb, #f7f4ee); box-shadow: 0 30px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(0,0,0,.04); touch-action: none; }
   .dv-paper::after { content: ''; position: absolute; inset: 0; border-radius: 6px; pointer-events: none; background: radial-gradient(120% 80% at 0% 0%, rgba(255,255,255,.5), transparent 50%), linear-gradient(100deg, transparent 60%, rgba(120,100,80,.05)); }
@@ -304,7 +304,7 @@
   /* photo detail */
   .ph-view { position: absolute; inset: 0; z-index: 70; font-family: 'PretendardApp', sans-serif; color: #4B403B; letter-spacing: -0.02em; }
   .pv-img { position: absolute; background-size: cover; background-position: center; box-shadow: 0 30px 60px rgba(0,0,0,.25); cursor: zoom-out; }
-  .pv-x { position: absolute; left: 14px; top: 62px; width: 40px; height: 40px; border: 0; border-radius: 14px; background: rgba(255,255,255,.92); display: grid; place-items: center; cursor: pointer; z-index: 2; }
+  .pv-x { position: absolute; left: 12.5px; top: 66px; width: 38px; height: 38px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(64,46,31,.08); display: grid; place-items: center; cursor: pointer; z-index: 2; }
   .pv-card { position: absolute; left: 12px; right: 12px; top: 566px; padding: 20px 22px; border-radius: 28px; background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.15); }
   .pv-card small { font-size: 12.5px; color: rgba(75,64,59,.5); } .pv-card b { display: block; margin-top: 4px; font-size: 19px; font-weight: 600; }
   .pv-tags { display: flex; gap: 6px; margin-top: 10px; } .pv-tags span { padding: 4px 10px; border-radius: 11px; background: #FFEDE3; color: #E0763A; font-size: 12px; font-weight: 600; }
@@ -834,6 +834,12 @@ function hot(root, x, y, w, h, fn, cls) { const b = mk('button', 'hot' + (cls ? 
   z.addEventListener('pointerup', end); z.addEventListener('pointercancel', () => { y0 = null; card.style.transform = ''; });
 })();
 
+/* 02 · 기록 일정: right-align the time range with the card's inner edge ("오늘") */
+(() => { const t = [...el['02'].querySelectorAll('.fz.tx')].find(n => n.textContent.includes('17:20') && n.textContent.includes('09:00')); if (!t) return;
+  const today = [...el['02'].querySelectorAll('.fz.tx')].find(n => n.textContent.trim() === '오늘');
+  const right = today ? parseFloat(today.style.left) + parseFloat(today.style.width) : parseFloat(t.style.left) + parseFloat(t.style.width) - 15;
+  t.style.left = (right - 120) + 'px'; t.style.width = '120px'; t.style.textAlign = 'right'; t.style.alignItems = 'flex-end'; })();
+
 /* ---------- 03 · 직접 기록 추가: segment, dial value, save ---------- */
 const ADD = {
   '수유': { label:'분유', v:120, step:5, unit:'ml', min:20, max:240, note:'오늘 4번째 수유 · 다이얼을 돌려 양을 맞춰요', range:'평소 범위 80–160ml', s:[['지난번','110ml'],['하루 평균','115ml'],['오늘 합계','360ml']] },
@@ -953,7 +959,6 @@ function openDoc(name, from) {
       <p class="dv-note">${note}</p><div class="dv-sign"><span>담당 의료진</span><i>신생아과</i><em>OO대학교병원</em></div></div>
     <div class="dv-hint">원본은 본체 뒤 서류 꽂이에 보관돼 있어요</div>`;
   const dimD = softTop(mk('div', 'ov-dim dv', L)); L.prepend(dimD);
-  L.querySelector('.dv-bar').style.top = Math.max(66, SAFE_TOP() + 6) + 'px';
   const paper = L.querySelector('.dv-paper');
   anim(L, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: EASE.smooth });
   const r = from.getBoundingClientRect(), d = device.getBoundingClientRect(), k = deviceScale();
@@ -999,7 +1004,7 @@ function openPhoto(key, from) {
   const r = from.getBoundingClientRect(), dv = device.getBoundingClientRect(), k = deviceScale();
   const fx = (r.left - dv.left) / k, fy = (r.top - dv.top) / k, fw = r.width / k, fh = r.height / k;
   const dimP = softTop(mk('div', 'ov-dim', L)); L.prepend(dimP); anim(dimP, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: EASE.smooth });
-  L.querySelector('.pv-x').style.top = Math.max(66, SAFE_TOP() + 6) + 'px';
+
   anim(img, [{ left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px', borderRadius: '10px' }, { left: '12px', top: '110px', width: '378px', height: '440px', borderRadius: '30px' }], { duration: 560, easing: EASE.open });
   anim(card, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 160, easing: EASE.settle });
   const close = async () => { anim(card, [{ opacity: 1 }, { opacity: 0 }], { duration: 180 }); await anim(img, [{ left: '12px', top: '110px', width: '378px', height: '440px', borderRadius: '30px', opacity: 1 }, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px', borderRadius: '10px', opacity: .6 }], { duration: 420, easing: EASE.open });
@@ -1350,6 +1355,9 @@ Promise.all(ALL.map(k => new Promise(r => { const i = new Image(); i.onload = i.
   for (const k of ALL) { try { const i = new Image(); i.src = IMG(k); const c = document.createElement('canvas'); c.width = 1; c.height = 1;
     const x = c.getContext('2d'); x.drawImage(i, 10, 125, 1, 1, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
     TOPC[k] = `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) {} }
+  for (const k in el) { const n = el[k], h = n.classList.contains('hidden'); n.classList.remove('hidden'); n.style.visibility = 'hidden'; n.querySelectorAll('.fz.tx').forEach(t => { if (t.style.whiteSpace !== 'nowrap') return; const w = parseFloat(t.style.width), inner = t.firstElementChild;
+    const sw = inner.scrollWidth; if (!(sw > w + 1)) return; const n = inner.textContent.length || 1; const extra = (sw - w) / n;
+    inner.querySelectorAll('span').forEach(sp => { const ls = parseFloat(getComputedStyle(sp).letterSpacing) || 0; sp.style.letterSpacing = (ls - extra) + 'px'; }); }); n.style.visibility = ''; if (h) n.classList.add('hidden'); }
   show('01'); cur = '01'; tint('01');
   const l = document.getElementById('loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 520);
   el['01'].animate([{opacity:0, transform:'scale(.98)'},{opacity:1, transform:'scale(1)'}], { duration: 600, easing: EASE.settle });
