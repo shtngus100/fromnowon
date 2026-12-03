@@ -23,10 +23,6 @@
   body.bare #device { border-radius: 0; box-shadow: none; }
   #sbar { position: absolute; left: 0; top: 0; width: 402px; height: 62px; z-index: 90; pointer-events: none; }
   body.bare #sbar { display: none; }
-  #a2hs { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; display: none; align-items: center; gap: 10px; padding: 11px 14px 11px 16px; border-radius: 18px; background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(90,60,40,.16); font-size: 13px; line-height: 1.35; color: #4B403B; letter-spacing: -.2px; white-space: nowrap; }
-  #a2hs b { color: #FF8A4C; font-weight: 600; }
-  #a2hs button { border: 0; background: transparent; font-size: 17px; color: #a49a92; padding: 0 2px; cursor: pointer; }
-  body.show-a2hs #a2hs { display: flex; }
   .screen { position: absolute; inset: 0; background-size: 402px 874px; background-repeat: no-repeat; will-change: transform, opacity; }
   .screen.hidden { display: none; }
   .hot { position: absolute; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; border-radius: 22px; transition: transform .18s var(--ease-press), background-color .18s; }
@@ -353,7 +349,6 @@
   </div>
 </div>
 <div id="hint">from now on · 앱 프로토타입</div>
-<div id="a2hs"><span>공유 버튼 → <b>홈 화면에 추가</b>하면 앱처럼 열려요</span><button aria-label="닫기" onclick="document.body.classList.remove('show-a2hs');try{localStorage.setItem('fno-a2hs','1')}catch(e){}">×</button></div>
 <script src="screens.js"></script>
 <script>
 const W = 402, H = 874;
@@ -395,15 +390,7 @@ if (/debug/.test(location.search)) setInterval(() => {
   let d = document.getElementById('dbg'); if (!d) { d = document.createElement('div'); d.id = 'dbg'; d.style.cssText = 'position:fixed;left:8px;top:60px;z-index:999;background:#000a;color:#fff;font:11px monospace;padding:6px;border-radius:6px;white-space:pre'; document.documentElement.appendChild(d); }
   d.textContent = `inner ${innerWidth}x${innerHeight}\nscreen ${screen.width}x${screen.height}\nvv ${window.visualViewport ? visualViewport.width + 'x' + visualViewport.height : '-'}\nclient ${document.documentElement.clientWidth}x${document.documentElement.clientHeight}\nstandalone ${navigator.standalone}`;
 }, 500);
-(() => {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  let seen = false; try { seen = localStorage.getItem('fno-a2hs') === '1'; } catch (e) {}
-  if (ios && !standalone && !seen && window.top === window.self) {
-    setTimeout(() => document.body.classList.add('show-a2hs'), 2200);
-    setTimeout(() => document.body.classList.remove('show-a2hs'), 9000);
-  }
-})();
+
 
 /* ---------- screens & hotspots (Figma coordinates, 402×874) ---------- */
 const TAB_X = { home: 3, care: 64, explore: 128 };
