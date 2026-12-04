@@ -68,7 +68,7 @@ document.documentElement.style.setProperty('--navh',document.querySelector('.sit
 
 /* ---------- 렌더러 · 장면 ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+renderer.setPixelRatio(Math.min(3,devicePixelRatio||1));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -91,7 +91,8 @@ controls.screenSpacePanning=true;
 
 /* ---------- 재질 도우미 ---------- */
 const loader=new THREE.TextureLoader();
-const tex=(url,srgb=true)=>{const t=loader.load(url);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const MAXA=renderer.capabilities.getMaxAnisotropy();
+const tex=(url,srgb=true)=>{const t=loader.load(url);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAXA;return t};
 const mat=(o)=>new THREE.MeshStandardMaterial(o);
 const box=(w,h,d,m,r=0)=>{const g=r?new RoundedBoxGeometry(w,h,d,4,r):new THREE.BoxGeometry(w,h,d);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
 const add=(o,x,y,z,parent=scene)=>{o.position.set(x,y,z);parent.add(o);return o};
@@ -100,7 +101,7 @@ function panel(w,h,d,url,base){const b=base||mat({color:'#f4f3f0',roughness:.7})
   const front=mat({map:tex(url),roughness:.55});const m=[b,b,b,b,front,b];
   const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.castShadow=o.receiveShadow=true;return o}
 // 캔버스로 만든 질감
-function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAXA;return t}
 
 const M={
   wall:mat({color:'#eeeeec',roughness:.92}),
@@ -127,13 +128,11 @@ floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 // 뒤쪽 전시장 벽과 천장(어두운 띠 + 조명 줄)
 add(box(20,4.2,.2,M.hallWall),0,2.1,-3.2);
 add(box(.2,4.2,12,M.hallWall),-6,2.1,2.8);add(box(.2,4.2,12,M.hallWall),6,2.1,2.8);
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(20,20),mat({color:'#dcdad6',roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.y=4.2;scene.add(ceil);
-for(const x of[-3,-1,1,3]){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,3.2),new THREE.MeshBasicMaterial({color:'#fffdf6'}));l.position.set(x,4.18,1.2);l.rotation.y=-.35;scene.add(l)}
 
 /* ---------- 부스 벽 ---------- */
 // 카펫과 같은 폭 2.3m · 높이 2.75 · 두께 0.12. 유리 다이부터 아이패드 스탠드까지 다 들어오게(메인 다이 가운데가 x=0)
-const WALL_L=-1.2,WALL_R=1.1;
-add(box(WALL_R-WALL_L,2.75,.12,M.wall),(WALL_L+WALL_R)/2,1.375,-.06);
+const WALL_L=-1.36,WALL_R=1.1;   // 행잉배너 봉(가운데 x=-.13)이 벽 가운데
+add(box(WALL_R-WALL_L,3.0,.12,M.wall),(WALL_L+WALL_R)/2,1.5,-.06);   // 높이 3.0(배너·그래픽이 모니터에 안 가리게)
 
 // 주황 카펫 230 × 170
 const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e49a4c';g.fillRect(0,0,w,h);
@@ -142,25 +141,25 @@ const rug=add(box(WALL_R-WALL_L,.012,1.7,mat({map:rugTex,roughness:1}),.004),(WA
 
 /* ---------- 벽 그래픽 ---------- */
 // 로고(주황 입체 글자 느낌: 같은 그림을 몇 겹 겹침)
-loader.load('/exhibition/tex/wordmark.svg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+loader.load('/exhibition/tex/wordmark.svg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=MAXA;
   const w=.52,h=w*26.3/192.4;
   for(let i=0;i<6;i++){const m=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,roughness:.45,color:i<5?'#b85a24':'#ffffff'});
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(-.68,2.34,.002+i*.0025);p.castShadow=i===0;scene.add(p)}});
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(-.68,2.64,.002+i*.0025);p.castShadow=i===0;scene.add(p)}});
 // 아크릴 액자 A3 가로 2개(42 × 29.7cm, 5mm 아크릴)
 const a3=(url,x,y)=>{add(panel(.42,.297,.004,url),x,y,.004);add(box(.42,.297,.005,M.acrylic),x,y,.0085)};
-a3('/exhibition/tex/panel-product.webp',-.63,2.11);a3('/exhibition/tex/panel-baby.webp',-.73,1.76);
+a3('/exhibition/tex/panel-product.webp',-.63,2.41);a3('/exhibition/tex/panel-baby.webp',-.73,2.06);
 // Write Us a message!
 const msgTex=canvasTex(1024,128,(g,w,h)=>{g.fillStyle='#1b1b1b';g.font='500 84px Inter, Poppins, sans-serif';g.textBaseline='middle';g.fillText('Write Us a message!',4,h/2)});
 const msg=new THREE.Mesh(new THREE.PlaneGeometry(.56,.07),new THREE.MeshBasicMaterial({map:msgTex,transparent:true}));
-add(msg,-.86,1.47,.002);
-add(panel(.56,.28,.012,'/exhibition/tex/pegboard.webp'),-.87,1.27,.008);
+add(msg,-.86,1.77,.002);
+add(panel(.56,.28,.012,'/exhibition/tex/pegboard.webp'),-.87,1.57,.008);
 
 // 행잉 배너 두 장(실제 크기 42 × 118.9cm, 원본 AI 파일) + 위아래 흰 봉 + 레일 + 와이어
-const BW=.42,BH=1.189,BTOP=2.48;
-add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.84,12).rotateZ(Math.PI/2),M.alu),-.13,2.69,.03);
+const BW=.42,BH=1.189,BTOP=2.86;
+add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.84,12).rotateZ(Math.PI/2),M.alu),-.13,2.94,.03);
 const banner=(x,url)=>{const b=add(panel(BW,BH,.003,url,M.white),x,BTOP-BH/2,.035);
   add(box(BW+.01,.018,.012,M.white),x,BTOP+.009,.035);add(box(BW+.01,.018,.012,M.white),x,BTOP-BH-.009,.035);
-  for(const dx of[-.18,.18])add(new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.19,6),M.steel),x+dx,2.59,.032);return b};
+  for(const dx of[-.18,.18])add(new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.06,6),M.steel),x+dx,2.905,.032);return b};
 banner(-.1,'/exhibition/tex/banner-left.webp');banner(.326,'/exhibition/tex/banner-right.webp');
 
 
@@ -219,7 +218,7 @@ new STLLoader().load('/exhibition/models/cardholder.stl',geo=>{geo.rotateX(-Math
   ['jo','jeong','hwang'].forEach((k,i)=>{const x=.02+i*.13;
     const o=new THREE.Mesh(geo,M.cream);o.rotation.y=Math.PI;o.castShadow=o.receiveShadow=true;add(o,x,TABLE_H,TZ+.18);   // 명함꽂이 뒷면이 관람객 쪽
     const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.09,.0004),[M.white,M.white,M.white,M.white,mat({map:tex(`/exhibition/tex/card-${k}-f.webp`),roughness:.8}),mat({map:tex(`/exhibition/tex/card-${k}-b.webp`),roughness:.8})]);
-    c.castShadow=true;add(c,x,TABLE_H+H*.35+.045,TZ+.18);
+    c.castShadow=true;add(c,x,TABLE_H+H-.028+.045,TZ+.18-.0075);   // 꽂이 윗홈에 2.8cm 꽂힘
     // 앞에 명함 100장 묶음(가로로 눕혀 주황 면이 위, 100장 ≈ 3cm)
     const top=tex(`/exhibition/tex/card-${k}-b.webp`);top.center.set(.5,.5);top.rotation=Math.PI/2;
     const edge=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#f7f6f2';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.06)';for(let y=0;y<h;y+=3)g.fillRect(0,y,w,1)});
@@ -297,7 +296,7 @@ const fill=new THREE.DirectionalLight('#ffffff',.6);fill.position.set(-3,2.5,2);
 /* ---------- 시점 ---------- */
 const VIEWS={
   all:{p:[.45,1.6,4.6],t:[-.3,1.3,.2]},
-  wall:{p:[-.35,1.95,2.0],t:[-.35,1.95,0]},
+  wall:{p:[-.35,2.1,2.1],t:[-.35,2.1,0]},
   table:{p:[.05,1.8,2.1],t:[-.05,1.1,.3]},
   motion:{p:[1.35,1.3,2.0],t:[.78,1.08,.5]},
 };
