@@ -1,316 +1,243 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<base href="/">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>from now on · exhibition</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="NICU 퇴원 이후, 병원과 집 사이의 돌봄 공백을 잇는 이른둥이 연속 케어 시스템 from now on. 고려대학교 디자인조형학부 2026 졸업전시.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://fromnowon.vercel.app/">
-<meta property="og:title" content="from now on">
-<meta property="og:description" content="NICU 퇴원 이후, 병원과 집 사이의 돌봄 공백을 잇는 이른둥이 연속 케어 시스템">
-<meta property="og:image" content="https://fromnowon.vercel.app/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="1200">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/SUITE-Variable.woff2" crossorigin>
-<link rel="preload" as="image" href="media/1-z-1_img01.webp">
+<meta name="theme-color" content="#ffffff">
 <style>
-  @font-face{font-family:"SUITE Variable";src:url(assets/fonts/SUITE-Variable.woff2) format("woff2-variations");font-weight:300 900;font-display:swap}
-  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-  @font-face{font-family:"Inter";src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-  /* Figma 황수현웹파일추출 › QA › 최종 · 반응형은 Guide 기준 1024 / 744 / 390 */
-  :root{
-    --primary:#141414; --secondary:#767676; --tertiary:#9f9f9f;
-    --kr:"SUITE Variable","SUITE",-apple-system,sans-serif;
-    --en:"Inter",-apple-system,sans-serif;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{background:#fff}
-  body{color:var(--primary);background:#fff;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
-  img,video{display:block;max-width:100%}
-  button{font:inherit;background:none;border:0;cursor:pointer;color:inherit}
-  a{color:inherit;text-decoration:none}
-
-  /* 내비 (home · uxax · motion) — 사이트 타이포·여백 규칙에 맞춤: 캡션 스타일(Inter Regular 13/16), 텍스트 블럭과 같은 좌우 여백 20/40/140, 1440 폭 가운데 */
-  .site-nav{position:sticky;top:0;z-index:100;background:#fff}
+  /* 전시 부스 3D 보기. 단위는 미터, 부스 벽 앞면이 z=0, 바닥이 y=0 */
+  @font-face{font-family:"Inter";src:url(/assets/fonts/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Inter";src:url(/assets/fonts/inter-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+  :root{--primary:#141414;--secondary:#767676;--tertiary:#9f9f9f;--en:"Inter",-apple-system,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#fff;overflow:hidden}
+  a{text-decoration:none}
+  .site-nav{position:relative;z-index:10;background:#fff}
   .site-nav-in{max-width:1440px;margin:0 auto;display:flex;gap:24px;padding:16px 20px;font-family:var(--en);font-weight:400;font-size:13px;line-height:1.5}
   .site-nav a{color:var(--tertiary);transition:color .15s}
   .site-nav a:hover,.site-nav a[aria-current="page"]{color:var(--primary)}
+  @media (min-width:744px){.site-nav-in{padding:20px 40px;font-size:16px}}
+  @media (min-width:1024px){.site-nav-in{padding:20px 140px}}
 
-  main{width:100%;background:#fff}
-  section{background:#fff;width:100%}
-  /* QA Work 기준: 1440 이상에서 텍스트·캐러셀 블럭은 1440 폭 가운데, 이미지·영상 블럭은 화면 꽉 채움 */
-  .z2,.a2,.b2,.b5,.i1{max-width:1440px;margin-left:auto;margin-right:auto}
-  br.ge1440{display:none}
-
-  /* 공통 텍스트 · 모바일(390) 기본값 */
-  .t-cap{font-family:var(--en);font-weight:400;font-size:13px;line-height:1.5;color:var(--secondary)}
-  .t-title{font-family:var(--kr);font-weight:700;font-size:22px;line-height:1.3}
-  .t-body{font-family:var(--kr);font-weight:500;font-size:14px;line-height:1.5;text-align:justify}
-  .tx-head{display:flex;flex-direction:column;gap:8px}
-
-  /* Z-1 히어로 : 모바일 4:3 · 태블릿 744×432 · 데스크톱 16:9 */
-  .z1 img{width:100%;aspect-ratio:390/293;object-fit:cover}
-
-  /* Z-2 */
-  .z2-in{display:flex;flex-direction:column;gap:40px;padding:80px 20px}
-  .z2-title{font-family:var(--en);font-weight:700;font-size:40px;line-height:1.2}
-  .z2-row{display:flex;flex-direction:column;gap:40px}
-  .z2-left{display:flex;flex-direction:column;gap:24px}
-  .z2-sum{display:flex;flex-direction:column;gap:8px}
-  .z2-eng{font-family:var(--en);font-weight:600;font-size:20px;line-height:1.3}
-  .z2-names{font-family:var(--kr);font-weight:500;font-size:16px;line-height:1.5}
-  .z2-body{font-family:var(--kr);font-weight:500;font-size:14px;line-height:1.5;text-align:justify}
-
-  /* A-2 / B-2 */
-  .a2{display:flex;flex-direction:column;gap:24px;padding:60px 20px}
-  .b2{display:flex;flex-direction:column;gap:24px;padding:40px 20px;text-align:center}
-  .b2 .t-cap,.e1 .t-cap{color:var(--tertiary)}
-  .b2 .t-body{text-align:center}
-
-  /* B-5 링크 */
-  .b5{display:flex;justify-content:center;padding:20px}
-  .b5 a{display:inline-flex;align-items:center;gap:8px;font-family:var(--en);font-weight:600;font-size:18px;line-height:1.4}
-  .b5 a img{width:20px;height:20px}
-  .b5 a:hover span{text-decoration:underline;text-underline-offset:4px}
-
-  /* G-2 · J-1 : 16:9 / G-3 : 1024×438 */
-  .g2>*,.j1>*{width:100%;aspect-ratio:16/9;object-fit:cover}
-  .g3 img{width:100%;aspect-ratio:1024/438;object-fit:cover}
-  .j1.fit img{object-fit:contain}
-  .j1-play{position:relative}
-  .j1-play video{background:#000}
-  .j1-play .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:auto}
-  .j1-play .play svg{width:56px;height:56px}
-  .j1-play.playing .play{display:none}
-
-  /* E-1 */
-  .e1{display:flex;flex-direction:column;gap:40px;padding-bottom:20px}
-  .e1-media>*{width:100%;aspect-ratio:1/1;object-fit:cover}
-  .e1-tx{display:flex;flex-direction:column;gap:24px;padding:0 20px}
-
-  /* I-1 캐러셀 */
-  .i1{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
-  .i1-row{position:relative;display:flex;align-items:center;gap:8px;width:100%}
-  .i1-view{flex:1 1 0;min-width:0;overflow:hidden}
-  .i1-view ul{display:flex;list-style:none;transition:transform .45s cubic-bezier(.4,0,.2,1)}
-  .i1-view li{flex:0 0 100%}
-  .i1-view img{width:100%;aspect-ratio:16/9;object-fit:cover}
-  .i1-arrow{flex:0 0 40px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
-  .i1-arrow img{width:24px;height:24px}
-  /* 모바일: 화살표가 이미지 위 원형 버튼 */
-  .i1-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:1;border-radius:50%;background:rgba(255,255,255,.8)}
-  .i1-arrow.prev{left:8px}.i1-arrow.next{right:8px}
-  .i1-dots{display:flex;align-items:center;gap:8.44px;height:8px}
-  .i1-dots i{width:6.22px;height:6.22px;border-radius:50%;background:#e1e1e1;transition:all .2s}
-  .i1-dots i.on{width:8px;height:8px;background:#222}
-
-  /* ── 태블릿 744 ── */
-  @media (min-width:744px){
-    .site-nav-in{padding:20px 40px;font-size:16px}
-    .t-cap{font-size:16px}
-    .t-title{font-size:28px}
-    .t-body,.z2-body{font-size:18px}
-    .z1 img{aspect-ratio:744/432}
-    .z2-in{padding:80px 40px}
-    .z2-title{font-size:60px}
-    .z2-eng{font-size:26px}
-    .z2-names{font-size:20px}
-    .a2{padding:60px 40px}
-    .b2{padding:40px}
-    .b5{padding:40px}
-    .b5 a img{width:24px;height:24px}
-    .g3 img{aspect-ratio:744/319}
-    .e1{flex-direction:row;align-items:center;gap:24px;padding:0}
-    .e1-media{flex:0 0 50%;min-width:0}
-    .e1-tx{flex:1 1 0;min-width:0}
-    .e1-tx{align-self:stretch;justify-content:center;padding:40px 40px 40px 0}
-    .i1{gap:20px;padding:40px 8px}
-    .i1-arrow{position:static;transform:none;background:none;border-radius:0}
-    .j1-play .play svg{width:80px;height:80px}
-  }
-  /* ── 데스크톱 1024 ── */
-  @media (min-width:1024px){
-    .site-nav-in{padding:20px 140px}
-    .z1 img{aspect-ratio:16/9}
-    .z2-in{padding:100px}
-    .z2-row{flex-direction:row;gap:40px}
-    .z2-left{flex:1 1 0;gap:40px}
-    .z2-body{flex:1 1 0}
-    .a2{padding:60px 140px}
-    .b2{padding:40px 140px}
-    .b5{padding:40px 140px}
-    .b5 a{font-size:24px}
-    .g3 img{aspect-ratio:1024/438}
-    .e1{gap:40px}
-    .e1-media{flex-basis:calc((100% - 40px)/2)}
-    .e1-tx{padding:40px 100px 40px 0}
-    .i1{padding:40px 20px}
-  }
-  /* ── 1440 이상 (QA Work 1440/1920) ── */
-  @media (min-width:1440px){
-    br.lt1440{display:none}
-    br.ge1440{display:inline}
-    .b5{min-height:160px;align-items:center}
-    .i1{min-height:854px;justify-content:center}
-  }
-
-  /* 12/04: 홈 마지막 Designed by(전시 사이트와 같은 구성, 프로젝트 링크는 뺌) */
-  .dz{max-width:1440px;margin:0 auto;padding:80px 20px 100px}
-  .dz-head{text-align:center;margin-bottom:40px}
-  .dz-head p{font-family:var(--en);font-weight:400;font-size:14px;line-height:1.4;color:var(--secondary)}
-  .dz-head h2{margin-top:4px;font-family:var(--en);font-weight:400;font-size:30px;line-height:1.2;color:var(--primary);letter-spacing:-.01em}
-  .dz-list{list-style:none;display:flex;flex-direction:column;gap:32px}
-  .dz-item{display:flex;gap:20px;align-items:flex-start}
-  .dz-photo{flex:none;width:132px;aspect-ratio:3/4;overflow:hidden;background:#f3f3f3}
-  .dz-photo img{display:block;width:100%;height:100%;object-fit:cover}
-  .dz-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-  .dz-name b{font-family:var(--kr);font-weight:700;font-size:20px;line-height:1.3;color:var(--primary)}
-  .dz-name span{font-family:var(--en);font-weight:400;font-size:15px;line-height:1.3;color:var(--primary)}
-  .dz-mail{display:inline-block;margin-top:6px;font-family:var(--en);font-weight:400;font-size:13px;line-height:1.4;color:var(--tertiary);text-decoration:none;word-break:break-all}
-  .dz-mail:hover{color:var(--secondary)}
-  @media (min-width:744px){
-    .dz{padding:100px 40px 120px}
-    .dz-head{margin-bottom:56px}.dz-head p{font-size:16px}.dz-head h2{font-size:40px}
-    .dz-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-    .dz-item{flex-direction:column;gap:16px}.dz-photo{width:100%}
-  }
-  @media (min-width:1024px){
-    .dz{padding:120px 140px 160px}
-    .dz-head{margin-bottom:72px}.dz-head h2{font-size:48px}
-    .dz-list{grid-template-columns:repeat(3,minmax(0,330px));justify-content:center;gap:36px}
-    .dz-name b{font-size:24px}.dz-name span{font-size:18px}.dz-mail{font-size:15px}
-  }
+  #stage{position:fixed;left:0;right:0;bottom:0;top:var(--navh,52px);background:#d8d6d2}
+  #stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #stage canvas:active{cursor:grabbing}
+  .views{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+  .views button{border:0;background:transparent;font:500 13px/1 var(--en);color:var(--secondary);padding:10px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .views button.on{background:#141414;color:#fff}
+  .hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);font:400 12px/1.4 var(--en);color:rgba(20,20,20,.5);pointer-events:none;transition:opacity .6s}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;font:400 13px/1 var(--en);color:var(--secondary)}
 </style>
+<script type="importmap">{"imports":{"three":"/exhibition/vendor/three.module.min.js"}}</script>
 </head>
 <body>
 <nav class="site-nav"><div class="site-nav-in">
   <a href="/">home</a>
   <a href="https://fromnowon-uxax.vercel.app">uxax</a>
-  <a href="/exhibition/" aria-current="page">exhibition</a>
   <a href="/app/">app</a>
+  <a href="/exhibition/" aria-current="page">exhibition</a>
   <a href="https://fromnowon-motion.vercel.app">motion</a>
 </div></nav>
-<main>
-<section class="z1"><img src="media/1-z-1_img01.webp" alt="from now on" loading="lazy" decoding="async"></section>
-<section class="z2"><div class="z2-in">
-  <h1 class="z2-title">from now on</h1>
-  <div class="z2-row">
-    <div class="z2-left">
-      <div class="z2-sum">
-        <p class="t-title">NICU 퇴원 이후,<br class="lt1440"> 병원과 집 사이의 돌봄 공백을<br class="lt1440"> 잇는<br class="ge1440"> 이른둥이 연속 케어 시스템</p>
-        <p class="z2-eng">Bridging the Care Gap<br class="lt1440"> Beyond the NICU</p>
-      </div>
-      <p class="z2-names">정희윤, 조소연, 황수현</p>
-    </div>
-    <p class="z2-body">신생아중환자실(NICU)을 퇴원하는 순간, 이른둥이의 돌봄은 의료진의 체계적인 관리에서 부모의 일상으로 옮겨옵니다. 정밀한 모니터링과 다학제 의료진의 안전망이 사라진 자리에서, 부모는 아이를 안은 두 손으로 기록하고 판단해야 합니다. from now on은 퇴원 직후부터 재택 케어, 외래진료, 지속 관리까지 이어지는 이 구간을 기록·질문·매칭으로 잇는 연속 케어 시스템입니다. 퇴원 후에도 치료는 끝나지 않고, 지금부터 계속됩니다.</p>
+<div id="stage">
+  <div class="loading" id="loading">Loading booth…</div>
+  <div class="hint" id="hint">드래그해서 둘러보고, 휠이나 두 손가락으로 확대해 보세요</div>
+  <div class="views" id="views">
+    <button data-v="all" class="on">Booth</button>
+    <button data-v="wall">Wall</button>
+    <button data-v="table">Table</button>
+    <button data-v="motion">Motion</button>
   </div>
-</div></section>
-<section class="g3"><img src="media/3-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="j1 j1-play">
-  <video preload="none" playsinline poster="media/4-j-1_poster.jpg"><source src="media/4-j-1_video.mp4" type="video/mp4"></video>
-  <button class="play" aria-label="영상 재생"><svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="rgba(20,20,20,.55)"/><path d="M32 25 57 40 32 55Z" fill="#fff"/></svg></button>
-</section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Overview</p><h2 class="t-title">NICU 퇴원과 함께 시작되는 돌봄의 공백</h2></div><p class="t-body">NICU에서 의료진의 집중적인 관리를 받던 이른둥이는 퇴원 후 가정으로 돌아갑니다. 그러나 퇴원과 동시에 의료진의 상시 관찰과 돌봄은 종료되고, 부모는 의료진의 즉각적인 도움 없이 아이의 상태를 살피고 필요한 돌봄을 직접 판단하고 수행해야 합니다.</p></section>
-<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/6-g-2_img01.webm" type="video/webm"><source src="media/6-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="g2"><img src="media/7-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/8-g-2_img01.webm" type="video/webm"><source src="media/8-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="b5"><a href="https://fromnowon-uxax.vercel.app/" target="_blank" rel="noopener">
-  <span>from now on UX/AX Process</span><img src="assets/icons/link.svg" alt="" width="24" height="24"></a></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/10-g-2_img01.webm" type="video/webm"><source src="media/10-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/11-g-2_img01.webm" type="video/webm"><source src="media/11-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="i1" data-carousel>
-  <div class="i1-row">
-    <button class="i1-arrow prev" aria-label="이전 이미지"><img src="assets/icons/arrow-left.svg" alt="" width="24" height="24"></button>
-    <div class="i1-view"><ul><li><img src="media/12-i-1_img01.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img02.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img03.webp" alt="" decoding="async"></li><li><img src="media/12-i-1_img04.webp" alt="" decoding="async"></li></ul></div>
-    <button class="i1-arrow next" aria-label="다음 이미지"><img src="assets/icons/arrow-right.svg" alt="" width="24" height="24"></button>
-  </div>
-  <div class="i1-dots"><i class=on></i><i></i><i></i><i></i></div>
-</section>
-<section class="g3"><img src="media/13-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 1</p><h2 class="t-title">퇴원 직후</h2></div><p class="t-body">퇴원 시 제공되는 수많은 서류와 의료 정보는 보호자가 이해하고 관리하기에 복잡하고 어렵습니다. from now on은 다이얼로 퇴원 서류와 교육 자료를 디지털화하고, 필요한 정보별로 자동 분류하여 통합 관리합니다. 이를 통해 흩어진 정보를 체계적으로 정리하고 언제든 쉽게 찾아볼 수 있도록 돕습니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/15-g-2_img01.webm" type="video/webm"><source src="media/15-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 2</p><h2 class="t-title">재택케어</h2></div><p class="t-body">가정에서 아이를 돌보는 보호자에게는 배운 내용을 실제 상황에 적용할 수 있는 구체적인 안내가 필요합니다. from now on은 NICU 교육 자료를 기반으로 단계별 케어 가이드를 제공하고, 모션 트래킹을 통해 돌봄 동작을 직접 따라하고 점검할 수 있도록 돕습니다. 이를 통해 가정에서도 올바른 돌봄 방법을 익히고 실천하도록 지원합니다.</p></section>
-<section class="e1"><div class="e1-media"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/17-e-2_img01.webm" type="video/webm"><source src="media/17-e-2_img01.mp4" type="video/mp4"></video></div>
-  <div class="e1-tx"><div class="tx-head"><p class="t-cap">Motion Tracking</p><h2 class="t-title">핸드 트래킹으로 돕는 수유</h2></div>
-  <p class="t-body">from now on의 모션 트래킹은 보호자의 수유 동작을 인식하고, 안전하고 적합한 수유 자세를 안내합니다. 보호자는 직관적인 시각적 가이드를 통해 자신의 수유 자세를 실시간으로 확인하며, 익숙하지 않은 수유 과정에서 발생하는 시행착오와 불안감을 줄일 수 있습니다.</p></div></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Dial Record</p><h2 class="t-title">한 손으로 기록하는 케어</h2></div><p class="t-body">다이얼의 베젤을 돌리면 수유, 수면, 투약 등 이른둥이 돌봄에 필요한 기록 항목이 UI에 나타납니다. 회전과 클릭으로 항목을 선택하고, 수유량이나 시간 등의 세부 정보도 다이얼 조작만으로 간편하게 입력하고 저장합니다. 육아 중에도 한 손으로 빠르게 기록할 수 있어, 기록에 쏟는 시간과 부담을 줄일 수 있습니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/19-g-2_img01.webm" type="video/webm"><source src="media/19-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 3</p><h2 class="t-title">외래진료</h2></div><p class="t-body">제한된 외래진료 시간에는 아이의 상태와 일상의 변화를 충분히 전달하기 어렵습니다. from now on은 돌봄 기록과 리포트를 바탕으로 질문 카드를 생성하고, 다이얼을 의료진 대시보드에 부착하면 관련 정보를 연동합니다. 진료 중 상담 내용도 기록하여 가정과 병원 사이의 정보가 끊김 없이 이어지도록 돕습니다.</p></section>
-<section class="g2"><img src="media/21-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-1</p><h2 class="t-title">외래진료 전, 일상의 기록을 진료 질문으로</h2></div><p class="t-body">가정에서 축적된 아이의 돌봄 기록을 바탕으로 외래진료에 필요한 질문 카드를 생성합니다. 보호자는 지난 진료 이후 아이의 상태 변화와 궁금한 점을 미리 정리하여, 제한된 진료 시간 안에 필요한 내용을 빠짐없이 전달할 수 있도록 준비합니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/23-g-2_img01.webm" type="video/webm"><source src="media/23-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-2</p><h2 class="t-title">외래진료 중, 다이얼로 연결하는 진료 맥락</h2></div><p class="t-body">진료실 대시보드에 다이얼을 부착하면 아이의 프로필과 교정 연령, 돌봄 기록, 질문 카드가 연동됩니다. 의료진은 축적된 정보를 바탕으로 아이의 상태를 빠르게 파악하고, 보호자와 함께 기록을 확인하며 진료를 진행합니다. 이때 다이얼은 상담 내용을 녹음하고 기록합니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/25-g-2_img01.webm" type="video/webm"><source src="media/25-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 3-3</p><h2 class="t-title">외래진료 후, 진료 기록을 가정 돌봄으로</h2></div><p class="t-body">진료 중 기록된 상담 내용은 핵심 정보와 이후 돌봄에 필요한 사항으로 정리됩니다. 보호자는 의료진의 설명과 안내 사항을 언제든 다시 확인하고, 이를 일상 속 돌봄에 반영할 수 있습니다. 이를 통해 병원에서의 진료 경험이 가정에서의 지속적인 돌봄으로 이어집니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/27-g-2_img01.webm" type="video/webm"><source src="media/27-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/28-g-2_img01.webm" type="video/webm"><source src="media/28-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="a2"><div class="tx-head"><p class="t-cap">Step 4</p><h2 class="t-title">지속관리</h2></div><p class="t-body">이른둥이의 돌봄에는 성장에 따른 지속적인 관찰과 관리가 필요합니다. from now on은 축적된 기록과 AI 유사 사례 매칭을 통해 아이의 상태에 맞는 참고 정보를 제공하고, 변화에 따라 필요한 확인 사항을 안내합니다. 이를 통해 보호자가 아이의 성장을 이해하고 지속적으로 돌봄을 이어갈 수 있도록 지원합니다.</p></section>
-<section class="j1"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/30-g-2_img01.webm" type="video/webm"><source src="media/30-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="g2"><video class="loop" muted loop playsinline preload="none" data-auto><source src="media/31-g-2_img01.webm" type="video/webm"><source src="media/31-g-2_img01.mp4" type="video/mp4"></video></section>
-<section class="j1 fit"><img src="media/32-g-3_img01.webp" alt="퇴원 직후부터 지속관리까지 이어지는 돌봄 여정" loading="lazy" decoding="async"></section>
-<section class="b2"><div class="tx-head"><p class="t-cap">Expected Effects</p><h2 class="t-title">NICU를 확장하는 from now on</h2></div>
-<p class="t-body">from now on은 NICU의 기능을 확장하여 보호자에게는 안심을, 의료진에게는 정확한 진료를 제공합니다. 퇴원과 함께 끊기던 케어를 퇴원 후 일상까지 연결하는 것, from now on이 제시하는 이른둥이 케어의 기준입니다.</p></section>
-<section class="i1" data-carousel>
-  <div class="i1-row">
-    <button class="i1-arrow prev" aria-label="이전 이미지"><img src="assets/icons/arrow-left.svg" alt="" width="24" height="24"></button>
-    <div class="i1-view"><ul><li><img src="media/34-i-1_img01.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img02.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img03.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img04.webp" alt="" decoding="async"></li><li><img src="media/34-i-1_img05.webp" alt="" decoding="async"></li></ul></div>
-    <button class="i1-arrow next" aria-label="다음 이미지"><img src="assets/icons/arrow-right.svg" alt="" width="24" height="24"></button>
-  </div>
-  <div class="i1-dots"><i class=on></i><i></i><i></i><i></i><i></i></div>
-</section>
-<section class="g2"><img src="media/35-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="g3"><img src="media/36-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
-<section class="dz" aria-labelledby="dzTitle">
-  <div class="dz-head"><p>from now on</p><h2 id="dzTitle">Designed by</h2></div>
-  <ul class="dz-list">
-    <li class="dz-item">
-      <div class="dz-photo"><img src="media/designers/heeyoon.webp" alt="정희윤" width="768" height="1024" loading="lazy"></div>
-      <div class="dz-txt"><h3 class="dz-name"><b>정희윤</b><span lang="en">Heeyoon Jeong</span></h3><a class="dz-mail" href="mailto:heeyoon0127@naver.com">heeyoon0127@naver.com</a></div>
-    </li>
-    <li class="dz-item">
-      <div class="dz-photo"><img src="media/designers/soyeon.webp" alt="조소연" width="768" height="1024" loading="lazy"></div>
-      <div class="dz-txt"><h3 class="dz-name"><b>조소연</b><span lang="en">Soyeon Jo</span></h3><a class="dz-mail" href="mailto:syjjang01p1@naver.com">syjjang01p1@naver.com</a></div>
-    </li>
-    <li class="dz-item">
-      <div class="dz-photo"><img src="media/designers/suhyun.webp" alt="황수현" width="768" height="1024" loading="lazy"></div>
-      <div class="dz-txt"><h3 class="dz-name"><b>황수현</b><span lang="en">Suhyun Hwang</span></h3><a class="dz-mail" href="mailto:shtngus100@gmail.com">shtngus100@gmail.com</a></div>
-    </li>
-  </ul>
-</section>
-</main>
-<script>
-// webm(상시 움직이는 이미지): 화면에 보일 때만 재생
-(function(){
-  var vids=[].slice.call(document.querySelectorAll('video[data-auto]'));
-  if(!('IntersectionObserver' in window)){vids.forEach(function(v){v.preload='auto';v.autoplay=true;v.play&&v.play().catch(function(){})});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
-    if(e.isIntersecting){if(v.preload!=='auto'){v.preload='auto';v.load();}var p=v.play();p&&p.catch(function(){});}
-    else{v.pause();}
-  })},{rootMargin:'200px 0px'});
-  vids.forEach(function(v){io.observe(v)});
-})();
-// mp4: 재생 버튼을 누르면 재생
-[].forEach.call(document.querySelectorAll('.j1-play'),function(s){
-  var v=s.querySelector('video'),b=s.querySelector('.play');
-  b.addEventListener('click',function(){s.classList.add('playing');v.controls=true;v.play();});
-  v.addEventListener('ended',function(){s.classList.remove('playing');v.controls=false;});
-});
-// I-1 캐러셀
-[].forEach.call(document.querySelectorAll('[data-carousel]'),function(c){
-  var ul=c.querySelector('ul'),n=ul.children.length,dots=c.querySelectorAll('.i1-dots i'),i=0,x0=null;
-  function go(k){i=(k+n)%n;ul.style.transform='translateX('+(-100*i)+'%)';[].forEach.call(dots,function(d,j){d.classList.toggle('on',j===i)});}
-  c.querySelector('.prev').addEventListener('click',function(){go(i-1)});
-  c.querySelector('.next').addEventListener('click',function(){go(i+1)});
-  var view=c.querySelector('.i1-view');
-  view.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
-  view.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null;});
-});
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from '/exhibition/vendor/OrbitControls.js';
+import {RoomEnvironment} from '/exhibition/vendor/RoomEnvironment.js';
+import {RoundedBoxGeometry} from '/exhibition/vendor/RoundedBoxGeometry.js';
+
+const stage=document.getElementById('stage');
+document.documentElement.style.setProperty('--navh',document.querySelector('.site-nav').offsetHeight+'px');
+
+/* ---------- 렌더러 · 장면 ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#d8d6d2');
+scene.fog=new THREE.Fog('#d8d6d2',9,18);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+scene.environmentIntensity=.55;
+
+const camera=new THREE.PerspectiveCamera(38,1,.05,60);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;
+controls.minDistance=.6;controls.maxDistance=7;
+controls.minPolarAngle=THREE.MathUtils.degToRad(25);controls.maxPolarAngle=THREE.MathUtils.degToRad(92);
+controls.minAzimuthAngle=THREE.MathUtils.degToRad(-80);controls.maxAzimuthAngle=THREE.MathUtils.degToRad(80);
+controls.screenSpacePanning=true;
+
+/* ---------- 재질 도우미 ---------- */
+const loader=new THREE.TextureLoader();
+const tex=(url,srgb=true)=>{const t=loader.load(url);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const mat=(o)=>new THREE.MeshStandardMaterial(o);
+const box=(w,h,d,m,r=0)=>{const g=r?new RoundedBoxGeometry(w,h,d,4,r):new THREE.BoxGeometry(w,h,d);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
+const add=(o,x,y,z,parent=scene)=>{o.position.set(x,y,z);parent.add(o);return o};
+// 앞면에만 그림을 붙인 판(나머지 면은 기본 재질)
+function panel(w,h,d,url,base){const b=base||mat({color:'#f4f3f0',roughness:.7});
+  const front=mat({map:tex(url),roughness:.55});const m=[b,b,b,b,front,b];
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.castShadow=o.receiveShadow=true;return o}
+// 캔버스로 만든 질감
+function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+
+const M={
+  wall:mat({color:'#f1f0ec',roughness:.92}),
+  hallWall:mat({color:'#e6e4df',roughness:.95}),
+  cloth:mat({color:'#f6f5f2',roughness:.95}),
+  white:mat({color:'#fbfbfa',roughness:.5}),
+  cream:mat({color:'#efe6d2',roughness:.6}),
+  steel:mat({color:'#c9cbcd',metalness:.9,roughness:.28}),
+  alu:mat({color:'#d6d8db',metalness:.85,roughness:.32}),
+  black:mat({color:'#121212',roughness:.4}),
+  glass:new THREE.MeshPhysicalMaterial({color:'#eef6f4',transmission:.92,roughness:.05,thickness:.006,ior:1.5,transparent:true,opacity:.55}),
+  acrylic:new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:.95,roughness:.04,thickness:.01,ior:1.49,transparent:true,opacity:.35}),
+  orange:mat({color:'#e8743a',roughness:.5}),
+};
+
+/* ---------- 전시장(공간) ---------- */
+// 회색 타일 카펫 바닥
+const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#64676b';g.fillRect(0,0,w,h);
+  for(let i=0;i<9000;i++){const v=110+Math.random()*40|0;g.fillStyle=`rgba(${v},${v+2},${v+5},.18)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  g.strokeStyle='rgba(60,62,66,.35)';g.lineWidth=2;g.strokeRect(0,0,w,h)});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(20,20);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(20,20),mat({map:floorTex,roughness:1}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// 뒤쪽 전시장 벽과 천장(어두운 띠 + 조명 줄)
+add(box(20,4.2,.2,M.hallWall),0,2.1,-3.2);
+add(box(.2,4.2,12,M.hallWall),-6,2.1,2.8);add(box(.2,4.2,12,M.hallWall),6,2.1,2.8);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(20,20),mat({color:'#dcdad6',roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.y=4.2;scene.add(ceil);
+add(box(4.5,.9,1.4,mat({color:'#1d1d1f',roughness:.8})),.6,3.75,-.4);   // 부스 위 검은 천장 박스
+for(const x of[-3,-1,1,3]){const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,3.2),new THREE.MeshBasicMaterial({color:'#fffdf6'}));l.position.set(x,4.18,1.2);l.rotation.y=-.35;scene.add(l)}
+
+/* ---------- 부스 벽 ---------- */
+// 폭 3.0 · 높이 2.75 · 두께 0.12. 오른쪽 끝이 x=0.83(메인 다이 가운데 기준)
+const WALL_L=-2.17,WALL_R=.83;
+add(box(WALL_R-WALL_L,2.75,.12,M.wall),(WALL_L+WALL_R)/2,1.375,-.06);
+
+// 주황 카펫 230 × 170
+const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#d8772e';g.fillRect(0,0,w,h);
+  for(let i=0;i<14000;i++){const a=Math.random()*.12;g.fillStyle=Math.random()<.5?`rgba(255,215,160,${a})`:`rgba(170,90,30,${a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+const rug=add(box(2.3,.012,1.7,mat({map:rugTex,roughness:1}),.004),-.1,.006,.85);
+
+/* ---------- 벽 그래픽 ---------- */
+// 로고(주황 입체 글자 느낌: 같은 그림을 몇 겹 겹침)
+loader.load('/exhibition/tex/wordmark.svg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const w=.52,h=w*26.3/192.4;
+  for(let i=0;i<6;i++){const m=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,roughness:.45,color:i<5?'#b85a24':'#ffffff'});
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(-.68,2.34,.002+i*.0025);p.castShadow=i===0;scene.add(p)}});
+add(panel(.40,.28,.012,'/exhibition/tex/panel-product.webp'),-.63,2.12,.006);
+add(panel(.39,.28,.012,'/exhibition/tex/panel-baby.webp'),-.73,1.77,.006);
+// Write Us a message!
+const msgTex=canvasTex(1024,128,(g,w,h)=>{g.fillStyle='#1b1b1b';g.font='500 84px Inter, Poppins, sans-serif';g.textBaseline='middle';g.fillText('Write Us a message!',4,h/2)});
+const msg=new THREE.Mesh(new THREE.PlaneGeometry(.56,.07),new THREE.MeshBasicMaterial({map:msgTex,transparent:true}));
+add(msg,-.86,1.47,.002);
+add(panel(.56,.28,.012,'/exhibition/tex/pegboard.webp'),-.87,1.27,.008);
+
+// 행잉 배너 두 장 + 레일 + 와이어
+add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.84,12).rotateZ(Math.PI/2),M.alu),-.13,2.69,.03);
+const banner=(x,url)=>{const b=add(panel(.39,1.11,.004,url,M.white),x,1.93,.035);
+  add(box(.40,.018,.012,M.white),x,2.49,.035);add(box(.40,.018,.012,M.white),x,1.375,.035);
+  for(const dx of[-.17,.17])add(new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.19,6),M.steel),x+dx,2.59,.032);return b};
+banner(-.09,'/exhibition/tex/banner-left.webp');banner(.315,'/exhibition/tex/banner-right.webp');
+
+/* ---------- 메인 다이 120 × 60 × 100 (흰 천) ---------- */
+const TABLE_H=1.0,TZ=.06+.30;   // 벽에서 6cm 띄움
+add(box(1.2,TABLE_H,.6,M.cloth,.02),0,TABLE_H/2,TZ);
+// 아이맥 받침 유리 선반
+const shelf=add(box(.66,.008,.26,M.glass),-.33,TABLE_H+.10,TZ-.13);
+for(const sx of[-.3,.3])for(const sz of[-.1,.1])add(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.1,12),M.acrylic),-.33+sx,TABLE_H+.05,TZ-.13+sz);
+// 아이맥 27"
+const imac=new THREE.Group();add(imac,-.26,TABLE_H+.104,TZ-.15);
+add(box(.62,.37,.012,[M.alu,M.alu,M.alu,M.alu,mat({map:tex('/exhibition/tex/imac.webp'),emissive:'#ffffff',emissiveMap:tex('/exhibition/tex/imac.webp'),emissiveIntensity:.55,roughness:.3}),M.alu]),0,.36,0,imac);
+add(box(.62,.08,.012,M.alu),0,.135,0,imac);
+add(box(.18,.16,.01,M.alu),0,.08,-.03,imac).rotation.x=-.25;
+add(box(.2,.006,.16,M.alu),0,.003,-.02,imac);
+// 아크릴 스탠드 3개(Logon · Nowask · Onwara)
+[['logon',-.52],['nowask',-.33],['onwara',-.14]].forEach(([k,x])=>{
+  const g=new THREE.Group();add(g,x,TABLE_H,TZ+.14);
+  add(box(.15,.10,.004,[M.acrylic,M.acrylic,M.acrylic,M.acrylic,mat({map:tex(`/exhibition/tex/stand-${k}.webp`),roughness:.4}),M.acrylic]),0,.09,0,g);
+  add(box(.15,.04,.04,M.acrylic),0,.02,0,g)});
+// 명함대 3개(크림색)
+for(const x of[.03,.16,.29]){add(box(.07,.06,.05,M.cream,.008),x,TABLE_H+.03,TZ+.18);add(box(.07,.004,.09,mat({color:'#f2b28f',roughness:.6})),x,TABLE_H+.002,TZ+.2)}
+// 휴대폰
+const phone=add(box(.072,.15,.008,[M.black,M.black,M.black,M.black,mat({map:tex('/exhibition/tex/ipad-bg.jpg'),emissive:'#ffffff',emissiveMap:tex('/exhibition/tex/ipad-bg.jpg'),emissiveIntensity:.35}),M.black],.006),.075,TABLE_H+.085,TZ-.02);phone.rotation.x=-.25;
+// 다이얼 기기(크림 몸체 + 화면 + 주황 다이얼) · 흰 받침
+add(box(.42,.05,.2,M.white,.01),.3,TABLE_H+.025,TZ-.14);
+const dev=new THREE.Group();add(dev,.3,TABLE_H+.05,TZ-.16);
+add(box(.27,.17,.07,M.cream,.03),0,.085,0,dev);
+add(new THREE.Mesh(new THREE.PlaneGeometry(.2,.12),mat({map:tex('/exhibition/tex/dial.webp'),roughness:.4})),-.015,.085,.0352,dev);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.012,32).rotateX(Math.PI/2),M.orange),.1,.13,.04,dev);
+// Try motion tracking 안내판 + 받침
+const sign=add(new THREE.Mesh(new THREE.PlaneGeometry(.15,.18),mat({map:tex('/exhibition/tex/sign.webp'),roughness:.5,side:THREE.DoubleSide})),.47,TABLE_H+.1,TZ+.16);sign.rotation.x=-.18;sign.castShadow=true;
+add(box(.16,.012,.1,mat({color:'#b5472a',roughness:.5}),.004),.47,TABLE_H+.006,TZ+.18);
+
+/* ---------- 왼쪽 유리 다이 40 × 60 × 80 ---------- */
+const st=new THREE.Group();add(st,-.84,0,.36);
+for(const y of[.80,.62])add(box(.40,.008,.60,M.glass),0,y,0,st);
+for(const sx of[-.19,.19])for(const sz of[-.29,.29])add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.8,12),M.steel),sx,.4,sz,st);
+for(const y of[.2,.62,.80])for(const sz of[-.29,.29])add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.38,8).rotateZ(Math.PI/2),M.steel),0,y,sz,st);
+// 리플렛과 코스터
+['#9fb4e0','#f2a882','#f6c6a4'].forEach((c,i)=>{const b=add(box(.1,.14,.004,mat({color:c,roughness:.6})),-.12+i*.12,.87,-.1,st);b.rotation.x=-.35});
+['#9fb4e0','#ee8a5a','#ee8a5a'].forEach((c,i)=>add(new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.01,32),mat({color:c,roughness:.6})),-.12+i*.11,.81,.12,st));
+
+/* ---------- 오른쪽 아이패드 스탠드(모션 트래킹) ---------- */
+const ip=new THREE.Group();add(ip,.78,0,.5);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.025,48),M.white),0,.0125,0,ip).receiveShadow=true;
+add(new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,1.0,16),M.white),0,.52,0,ip).castShadow=true;
+add(new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.12,16),M.alu),0,.62,0,ip);
+const tab=new THREE.Group();add(tab,0,1.12,.02,ip);tab.rotation.x=-.22;
+add(box(.29,.22,.008,[M.black,M.black,M.black,M.black,mat({map:tex('/exhibition/tex/ipad-bg.jpg'),emissive:'#ffffff',emissiveMap:tex('/exhibition/tex/ipad-bg.jpg'),emissiveIntensity:.5}),M.black],.012),0,0,0,tab);
+add(box(.06,.24,.02,M.white),0,0,-.015,tab);
+
+/* ---------- 조명 ---------- */
+scene.add(new THREE.HemisphereLight('#ffffff','#9a948c',.9));
+const key=new THREE.DirectionalLight('#fff7ec',2.2);key.position.set(1.6,4,3.2);key.target.position.set(-.3,1,0);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;
+Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-1,near:.5,far:10});scene.add(key,key.target);
+const fill=new THREE.DirectionalLight('#ffffff',.6);fill.position.set(-3,2.5,2);scene.add(fill);
+
+/* ---------- 시점 ---------- */
+const VIEWS={
+  all:{p:[.45,1.6,4.6],t:[-.3,1.3,.2]},
+  wall:{p:[-.35,1.95,2.0],t:[-.35,1.95,0]},
+  table:{p:[.05,1.8,2.1],t:[-.05,1.1,.3]},
+  motion:{p:[1.35,1.3,2.0],t:[.78,1.08,.5]},
+};
+let fly=null;
+function go(k,instant){const v=VIEWS[k];const t=new THREE.Vector3(...v.t),p=new THREE.Vector3(...v.p);
+  if(camera.aspect<1)p.sub(t).multiplyScalar(Math.min(2.2,1.25/camera.aspect)).add(t);   // 세로 화면은 뒤로 물러나서 다 보이게
+  document.querySelectorAll('.views button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+  if(instant){camera.position.copy(p);controls.target.copy(t);controls.update();return}
+  fly={p0:camera.position.clone(),t0:controls.target.clone(),p,t,s:performance.now()}}
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+controls.addEventListener('start',()=>{fly=null;document.getElementById('hint').style.opacity=0});
+
+/* ---------- 크기 · 그리기 ---------- */
+function resize(){document.documentElement.style.setProperty('--navh',document.querySelector('.site-nav').offsetHeight+'px');
+  const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  camera.fov=w<h?52:38;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();go('all',true);
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+renderer.setAnimationLoop(()=>{
+  if(fly){const k=Math.min(1,(performance.now()-fly.s)/1100),e=ease(k);
+    camera.position.lerpVectors(fly.p0,fly.p,e);controls.target.lerpVectors(fly.t0,fly.t,e);if(k>=1)fly=null}
+  controls.update();renderer.render(scene,camera)});
+document.getElementById('loading').remove();
 </script>
 </body>
 </html>
