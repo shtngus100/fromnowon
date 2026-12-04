@@ -158,6 +158,33 @@
     .b5{min-height:160px;align-items:center}
     .i1{min-height:854px;justify-content:center}
   }
+
+  /* 12/04: 홈 마지막 Designed by(전시 사이트와 같은 구성, 프로젝트 링크는 뺌) */
+  .dz{max-width:1440px;margin:0 auto;padding:80px 20px 100px}
+  .dz-head{text-align:center;margin-bottom:40px}
+  .dz-head p{font-family:var(--en);font-weight:400;font-size:14px;line-height:1.4;color:var(--secondary)}
+  .dz-head h2{margin-top:4px;font-family:var(--en);font-weight:400;font-size:30px;line-height:1.2;color:var(--primary);letter-spacing:-.01em}
+  .dz-list{list-style:none;display:flex;flex-direction:column;gap:32px}
+  .dz-item{display:flex;gap:20px;align-items:flex-start}
+  .dz-photo{flex:none;width:132px;aspect-ratio:3/4;overflow:hidden;background:#f3f3f3}
+  .dz-photo img{display:block;width:100%;height:100%;object-fit:cover}
+  .dz-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  .dz-name b{font-family:var(--kr);font-weight:700;font-size:20px;line-height:1.3;color:var(--primary)}
+  .dz-name span{font-family:var(--en);font-weight:400;font-size:15px;line-height:1.3;color:var(--primary)}
+  .dz-mail{display:inline-block;margin-top:6px;font-family:var(--en);font-weight:400;font-size:13px;line-height:1.4;color:var(--tertiary);text-decoration:none;word-break:break-all}
+  .dz-mail:hover{color:var(--secondary)}
+  @media (min-width:744px){
+    .dz{padding:100px 40px 120px}
+    .dz-head{margin-bottom:56px}.dz-head p{font-size:16px}.dz-head h2{font-size:40px}
+    .dz-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+    .dz-item{flex-direction:column;gap:16px}.dz-photo{width:100%}
+  }
+  @media (min-width:1024px){
+    .dz{padding:120px 140px 160px}
+    .dz-head{margin-bottom:72px}.dz-head h2{font-size:48px}
+    .dz-list{grid-template-columns:repeat(3,minmax(0,330px));justify-content:center;gap:36px}
+    .dz-name b{font-size:24px}.dz-name span{font-size:18px}.dz-mail{font-size:15px}
+  }
 </style>
 </head>
 <body>
@@ -237,6 +264,23 @@
 </section>
 <section class="g2"><img src="media/35-g-2_img01.webp" alt="" loading="lazy" decoding="async"></section>
 <section class="g3"><img src="media/36-g-3_img01.webp" alt="" loading="lazy" decoding="async"></section>
+<section class="dz" aria-labelledby="dzTitle">
+  <div class="dz-head"><p>from now on</p><h2 id="dzTitle">Designed by</h2></div>
+  <ul class="dz-list">
+    <li class="dz-item">
+      <div class="dz-photo"><img src="media/designers/heeyoon.webp" alt="정희윤" width="768" height="1024" loading="lazy"></div>
+      <div class="dz-txt"><h3 class="dz-name"><b>정희윤</b><span lang="en">Heeyoon Jeong</span></h3><a class="dz-mail" href="mailto:heeyoon0127@naver.com">heeyoon0127@naver.com</a></div>
+    </li>
+    <li class="dz-item">
+      <div class="dz-photo"><img src="media/designers/soyeon.webp" alt="조소연" width="768" height="1024" loading="lazy"></div>
+      <div class="dz-txt"><h3 class="dz-name"><b>조소연</b><span lang="en">Soyeon Jo</span></h3><a class="dz-mail" href="mailto:syjjang01p1@naver.com">syjjang01p1@naver.com</a></div>
+    </li>
+    <li class="dz-item">
+      <div class="dz-photo"><img src="media/designers/suhyun.webp" alt="황수현" width="768" height="1024" loading="lazy"></div>
+      <div class="dz-txt"><h3 class="dz-name"><b>황수현</b><span lang="en">Suhyun Hwang</span></h3><a class="dz-mail" href="mailto:shtngus100@gmail.com">shtngus100@gmail.com</a></div>
+    </li>
+  </ul>
+</section>
 </main>
 <script>
 // webm(상시 움직이는 이미지): 화면에 보일 때만 재생
