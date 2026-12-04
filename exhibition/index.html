@@ -52,7 +52,7 @@
     <button data-v="table">Table</button>
     <button data-v="motion">Motion</button>
   </div>
-  <button class="snd" id="snd" type="button" aria-pressed="false"><span id="sndT">Sound off</span></button>
+  <button class="snd" id="snd" type="button" aria-pressed="true"><span id="sndT">Sound on</span></button>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -200,7 +200,11 @@ const poster=tex('/exhibition/tex/imac.webp');
 const screenMat=new THREE.MeshBasicMaterial({map:poster,toneMapped:false});
 const screen=add(new THREE.Mesh(new THREE.PlaneGeometry(.597,.336),screenMat),0,IM_Y+CHIN+GL_H/2,.0055,imac);screen.name='imacScreen';
 vid.addEventListener('playing',()=>{screenMat.map=vtex;screenMat.needsUpdate=true});
-const tryPlay=()=>vid.play().catch(()=>{});tryPlay();addEventListener('pointerdown',tryPlay,{once:true});
+// 기본 소리 켜짐. 브라우저가 소리 자동재생을 막으면 음소거로 먼저 틀고, 첫 클릭·터치·키·스크롤 때 소리를 켬
+let wantSound=true;
+const tryPlay=()=>{vid.muted=!wantSound;vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})};tryPlay();
+const unlock=()=>{if(wantSound&&vid.muted){vid.muted=false;vid.play().catch(()=>{})}else if(vid.paused)vid.play().catch(()=>{});['pointerdown','keydown','touchstart','wheel'].forEach(t=>removeEventListener(t,unlock,true))};
+['pointerdown','keydown','touchstart','wheel'].forEach(t=>addEventListener(t,unlock,true));
 // 스탠드: 비스듬한 알루미늄 판 + 바닥판
 {const sp=add(box(.19,.2,.005,M.alu,.002),0,.1,-.06,imac);sp.rotation.x=.32}
 add(box(.19,.005,.2,M.alu,.002),0,.0025,-.05,imac);
@@ -316,12 +320,12 @@ function resize(){document.documentElement.style.setProperty('--navh',document.q
 addEventListener('resize',resize);resize();go('all',true);
 // 소리: 버튼이나 아이맥 화면을 누르면 켜고 끔(브라우저는 처음부터 소리 재생을 막음)
 const snd=document.getElementById('snd');
-function setSound(on){vid.muted=!on;if(on)vid.play().catch(()=>{});snd.setAttribute('aria-pressed',on);document.getElementById('sndT').textContent=on?'Sound on':'Sound off'}
-snd.addEventListener('click',()=>setSound(vid.muted));
+function setSound(on){wantSound=on;vid.muted=!on;if(on)vid.play().catch(()=>{});snd.setAttribute('aria-pressed',on);document.getElementById('sndT').textContent=on?'Sound on':'Sound off'}
+snd.addEventListener('click',()=>setSound(!wantSound));
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();
-  pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,camera);if(ray.intersectObject(screen).length)setSound(vid.muted)});
+  pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,camera);if(ray.intersectObject(screen).length)setSound(!wantSound)});
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 renderer.setAnimationLoop(()=>{
   if(fly){const k=Math.min(1,(performance.now()-fly.s)/1100),e=ease(k);
