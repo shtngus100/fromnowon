@@ -222,7 +222,7 @@ new STLLoader().load('/exhibition/models/cardholder.stl',geo=>{geo.rotateX(-Math
   ['jo','jeong','hwang'].forEach((k,i)=>{const x=.02+i*.13;
     const o=new THREE.Mesh(geo,M.cream);o.rotation.y=Math.PI;o.castShadow=o.receiveShadow=true;add(o,x,TABLE_H,TZ+.18);   // 명함꽂이 뒷면이 관람객 쪽
     const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.09,.0004),[M.white,M.white,M.white,M.white,mat({map:tex(`/exhibition/tex/card-${k}-f.webp`),roughness:.8}),mat({map:tex(`/exhibition/tex/card-${k}-b.webp`),roughness:.8})]);
-    c.castShadow=true;add(c,x,TABLE_H+H-.028+.045,TZ+.18-.0075);   // 꽂이 윗홈에 2.8cm 꽂힘
+    c.castShadow=true;add(c,x+.0043,TABLE_H+.046,TZ+.18);   // 꽂이 앞판과 뒤판 사이 틈(폭 6.6mm, 깊이 28mm)에 바닥까지 꽂음
     // 앞에 명함 100장 묶음(가로로 눕혀 주황 면이 위, 100장 ≈ 3cm)
     const top=tex(`/exhibition/tex/card-${k}-b.webp`);top.center.set(.5,.5);top.rotation=Math.PI/2;
     const edge=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#f7f6f2';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.06)';for(let y=0;y<h;y+=3)g.fillRect(0,y,w,1)});
