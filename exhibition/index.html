@@ -253,10 +253,11 @@ add(box(.18,.012,.12,mat({color:'#b5472a',roughness:.5}),.004),.47,TABLE_H+.006,
 // 트레이 위 다이얼(실제 모델링, 눕혀 둠)
 gl.load('/exhibition/models/dial.glb',g=>{const d=g.scene;tuneMaterials(d);mapOnto(byName(d,'다이얼 디스플레이 (아크릴 목업)::뒷판'),dialTex,'xy');d.rotation.x=-Math.PI/2;d.position.set(.44,TABLE_H+.012+.0102,TZ+.23);scene.add(d)});
 
-/* ---------- 다이 앞에 세워 둔 A1 포스터(59.4 × 84.1cm, 은색 알루미늄 프레임) ---------- */
+/* ---------- 다이 앞에 세워 둔 A1 포스터(59.4 × 84.1cm, 흰색 프레임) ---------- */
+const FRAME_W=mat({color:'#f7f7f5',roughness:.35,metalness:.1});
 {const pw=.594,ph=.841,ang=THREE.MathUtils.degToRad(11),f=.012;const g=new THREE.Group();
   add(panel(pw,ph,.004,'/exhibition/tex/poster-a1.webp'),0,ph/2,0,g);
-  for(const [w,h,x,y] of[[pw+2*f,f,0,ph+f/2],[pw+2*f,f,0,-f/2],[f,ph,-pw/2-f/2,ph/2],[f,ph,pw/2+f/2,ph/2]])add(box(w,h,.012,M.alu),x,y,0,g);
+  for(const [w,h,x,y] of[[pw+2*f,f,0,ph+f/2],[pw+2*f,f,0,-f/2],[f,ph,-pw/2-f/2,ph/2],[f,ph,pw/2+f/2,ph/2]])add(box(w,h,.012,FRAME_W),x,y,0,g);
   g.rotation.x=-ang;add(g,-.28,.012+f,TZ+.3+Math.sin(ang)*(ph+f)+.012)}
 
 /* ---------- 왼쪽 유리 다이 40 × 60 × 80 ---------- */
