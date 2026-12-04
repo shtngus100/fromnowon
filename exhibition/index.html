@@ -63,7 +63,7 @@ document.documentElement.style.setProperty('--navh',document.querySelector('.sit
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 
@@ -96,7 +96,7 @@ function panel(w,h,d,url,base){const b=base||mat({color:'#f4f3f0',roughness:.7})
 function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 
 const M={
-  wall:mat({color:'#f1f0ec',roughness:.92}),
+  wall:mat({color:'#eeeeec',roughness:.92}),
   hallWall:mat({color:'#e6e4df',roughness:.95}),
   cloth:mat({color:'#f6f5f2',roughness:.95}),
   white:mat({color:'#fbfbfa',roughness:.5}),
@@ -130,7 +130,7 @@ const WALL_L=-2.17,WALL_R=.83;
 add(box(WALL_R-WALL_L,2.75,.12,M.wall),(WALL_L+WALL_R)/2,1.375,-.06);
 
 // 주황 카펫 230 × 170
-const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#d8772e';g.fillRect(0,0,w,h);
+const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e49a4c';g.fillRect(0,0,w,h);
   for(let i=0;i<14000;i++){const a=Math.random()*.12;g.fillStyle=Math.random()<.5?`rgba(255,215,160,${a})`:`rgba(170,90,30,${a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
 const rug=add(box(2.3,.012,1.7,mat({map:rugTex,roughness:1}),.004),-.1,.006,.85);
 
@@ -148,12 +148,13 @@ const msg=new THREE.Mesh(new THREE.PlaneGeometry(.56,.07),new THREE.MeshBasicMat
 add(msg,-.86,1.47,.002);
 add(panel(.56,.28,.012,'/exhibition/tex/pegboard.webp'),-.87,1.27,.008);
 
-// 행잉 배너 두 장 + 레일 + 와이어
+// 행잉 배너 두 장(실제 크기 42 × 118.9cm, 원본 AI 파일) + 위아래 흰 봉 + 레일 + 와이어
+const BW=.42,BH=1.189,BTOP=2.48;
 add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.84,12).rotateZ(Math.PI/2),M.alu),-.13,2.69,.03);
-const banner=(x,url)=>{const b=add(panel(.39,1.11,.004,url,M.white),x,1.93,.035);
-  add(box(.40,.018,.012,M.white),x,2.49,.035);add(box(.40,.018,.012,M.white),x,1.375,.035);
-  for(const dx of[-.17,.17])add(new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.19,6),M.steel),x+dx,2.59,.032);return b};
-banner(-.09,'/exhibition/tex/banner-left.webp');banner(.315,'/exhibition/tex/banner-right.webp');
+const banner=(x,url)=>{const b=add(panel(BW,BH,.003,url,M.white),x,BTOP-BH/2,.035);
+  add(box(BW+.01,.018,.012,M.white),x,BTOP+.009,.035);add(box(BW+.01,.018,.012,M.white),x,BTOP-BH-.009,.035);
+  for(const dx of[-.18,.18])add(new THREE.Mesh(new THREE.CylinderGeometry(.0012,.0012,.19,6),M.steel),x+dx,2.59,.032);return b};
+banner(-.1,'/exhibition/tex/banner-left.webp');banner(.326,'/exhibition/tex/banner-right.webp');
 
 /* ---------- 메인 다이 120 × 60 × 100 (흰 천) ---------- */
 const TABLE_H=1.0,TZ=.06+.30;   // 벽에서 6cm 띄움
@@ -206,7 +207,7 @@ add(box(.06,.24,.02,M.white),0,0,-.015,tab);
 
 /* ---------- 조명 ---------- */
 scene.add(new THREE.HemisphereLight('#ffffff','#9a948c',.9));
-const key=new THREE.DirectionalLight('#fff7ec',2.2);key.position.set(1.6,4,3.2);key.target.position.set(-.3,1,0);
+const key=new THREE.DirectionalLight('#ffffff',2.0);key.position.set(1.6,4,3.2);key.target.position.set(-.3,1,0);
 key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.normalBias=.02;key.shadow.radius=6;
 Object.assign(key.shadow.camera,{left:-3,right:3,top:3,bottom:-1,near:.5,far:10});scene.add(key,key.target);
 const fill=new THREE.DirectionalLight('#ffffff',.6);fill.position.set(-3,2.5,2);scene.add(fill);
