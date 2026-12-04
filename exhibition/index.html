@@ -215,11 +215,11 @@ add(box(.19,.005,.2,M.alu,.002),0,.0025,-.05,imac);
 new STLLoader().load('/exhibition/models/cardholder.stl',geo=>{geo.rotateX(-Math.PI/2);geo.scale(.001,.001,.001);geo.computeBoundingBox();const b=geo.boundingBox;
   geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);geo.computeVertexNormals();
   const H=b.max.y-b.min.y;
-  [['Jo Soyeon','Product Designer'],['Jeong Heeyoon','Branding · UX/UI Designer'],['Hwang Suhyun','UX/AX Designer']].forEach(([n,r],i)=>{const x=.02+i*.13;
-    const o=new THREE.Mesh(geo,M.cream);o.rotation.y=Math.PI;o.castShadow=o.receiveShadow=true;add(o,x,TABLE_H,TZ+.18);   // 뒷면이 관람객 쪽
-    const t=canvasTex(300,540,(g,w,h)=>{g.fillStyle='#fbfaf7';g.fillRect(0,0,w,h);g.fillStyle='#e8743a';g.font='600 30px Inter,sans-serif';g.fillText('from now on',28,60);
-      g.fillStyle='#1b1b1b';g.font='600 30px Inter,sans-serif';g.fillText(n,28,h-110);g.fillStyle='#8a8a8a';g.font='400 20px Inter,sans-serif';g.fillText(r,28,h-75)});
-    const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.09,.0006),[M.white,M.white,M.white,M.white,mat({map:t,roughness:.8}),M.white]);c.castShadow=true;add(c,x,TABLE_H+H*.35+.045,TZ+.18)})});
+  // 명함(50 × 90mm, 실제 인쇄 파일): 이름 면이 관람객 쪽, 주황 면이 뒤
+  ['jo','jeong','hwang'].forEach((k,i)=>{const x=.02+i*.13;
+    const o=new THREE.Mesh(geo,M.cream);o.rotation.y=Math.PI;o.castShadow=o.receiveShadow=true;add(o,x,TABLE_H,TZ+.18);   // 명함꽂이 뒷면이 관람객 쪽
+    const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.09,.0004),[M.white,M.white,M.white,M.white,mat({map:tex(`/exhibition/tex/card-${k}-f.webp`),roughness:.8}),mat({map:tex(`/exhibition/tex/card-${k}-b.webp`),roughness:.8})]);
+    c.castShadow=true;add(c,x,TABLE_H+H*.35+.045,TZ+.18)})});
 // 휴대폰
 // 아이폰 17(71.5 × 149.6 × 7.95mm) — 앱 프로토타입 화면
 const phone=add(makeDevice({w:.0715,h:.1496,d:.00795,r:.0126,sw:.0677,sh:.1458,sr:.0108,frame:ALU_SILVER,back:mat({color:'#e9e6e1',roughness:.35}),map:tex('/exhibition/tex/iphone-app.webp'),
