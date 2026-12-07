@@ -286,7 +286,7 @@ function mapOnto(mesh,map,plane){if(!mesh)return;mesh.updateMatrixWorld(true);
   mesh.material=new THREE.MeshBasicMaterial({map,toneMapped:false,side:THREE.DoubleSide})}
 // Try motion tracking 안내판 + 받침
 const sign=add(new THREE.Mesh(new THREE.PlaneGeometry(.15,.18),mat({map:tex('/exhibition/tex/sign.webp'),roughness:.5,side:THREE.DoubleSide})),.47,TABLE_H+.1,TZ+.16);sign.rotation.x=-.18;sign.castShadow=true;
-add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.012,64),mat({color:'#b9583a',roughness:.55})),.46,TABLE_H+.006,TZ+.21).receiveShadow=true;
+{const tr=add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.012,96),mat({color:'#b9583a',roughness:.55})),.46,TABLE_H+.006,TZ+.21);tr.scale.set(1.1,1,.65);tr.receiveShadow=tr.castShadow=true}   // 타원 트레이(약 22 × 13cm)
 // 트레이 위 다이얼(실제 모델링, 눕혀 둠)
 gl.load('/exhibition/models/dial.glb',g=>{const d=g.scene;tuneMaterials(d);mapOnto(byName(d,'다이얼 디스플레이 (아크릴 목업)::뒷판'),dialTex,'xy');d.rotation.x=-Math.PI/2;d.position.set(.44,TABLE_H+.012+.0102,TZ+.23);scene.add(d)});
 
