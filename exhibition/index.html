@@ -135,8 +135,9 @@ const WALL_L=-1.36,WALL_R=1.1;   // 행잉배너 봉(가운데 x=-.13)이 벽 �
 add(box(WALL_R-WALL_L,3.0,.12,M.wall),(WALL_L+WALL_R)/2,1.5,-.06);   // 높이 3.0(배너·그래픽이 모니터에 안 가리게)
 
 // 주황 카펫 230 × 170
-const rugTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e49a4c';g.fillRect(0,0,w,h);
-  for(let i=0;i<14000;i++){const a=Math.random()*.12;g.fillStyle=Math.random()<.5?`rgba(255,215,160,${a})`:`rgba(170,90,30,${a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});
+const rugTex=canvasTex(1024,768,(g,w,h)=>{g.fillStyle='#e49a4c';g.fillRect(0,0,w,h);
+  for(let i=0;i<14000;i++){const a=Math.random()*.12;g.fillStyle=Math.random()<.5?`rgba(255,215,160,${a})`:`rgba(170,90,30,${a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}
+  g.strokeStyle='#cf7a2f';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)});   // 가장자리 바인딩
 const rug=add(box(WALL_R-WALL_L,.012,1.7,mat({map:rugTex,roughness:1}),.004),(WALL_L+WALL_R)/2,.006,.85);
 
 /* ---------- 벽 그래픽 ---------- */
@@ -146,13 +147,22 @@ loader.load('/exhibition/tex/wordmark.svg',t=>{t.colorSpace=THREE.SRGBColorSpace
   for(let i=0;i<6;i++){const m=new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:.4,roughness:.45,color:i<5?'#b85a24':'#ffffff'});
     const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(-.68,2.64,.002+i*.0025);p.castShadow=i===0;scene.add(p)}});
 // 아크릴 액자 A3 가로 2개(42 × 29.7cm, 5mm 아크릴)
-const a3=(url,x,y)=>{add(panel(.42,.297,.004,url),x,y,.004);add(box(.42,.297,.005,M.acrylic),x,y,.0085)};
+const a3=(url,x,y)=>{add(box(.43,.307,.006,M.white,.001),x,y,.003);add(panel(.42,.297,.004,url),x,y,.007);add(box(.42,.297,.005,M.acrylic),x,y,.0115)};   // 흰 테두리 + 아크릴
 a3('/exhibition/tex/panel-product.webp',-.63,2.41);a3('/exhibition/tex/panel-baby.webp',-.73,2.06);
 // Write Us a message!
 const msgTex=canvasTex(1024,128,(g,w,h)=>{g.fillStyle='#1b1b1b';g.font='500 84px Inter, Poppins, sans-serif';g.textBaseline='middle';g.fillText('Write Us a message!',4,h/2)});
 const msg=new THREE.Mesh(new THREE.PlaneGeometry(.56,.07),new THREE.MeshBasicMaterial({map:msgTex,transparent:true}));
 add(msg,-.86,1.77,.002);
-add(panel(.56,.28,.012,'/exhibition/tex/pegboard.webp'),-.87,1.57,.008);
+// 흰 타공판(사진: 촘촘한 검은 구멍) + 링에 걸린 메시지 카드 4장
+{const pegTex=canvasTex(1120,560,(g,w,h)=>{g.fillStyle='#f6f6f4';g.fillRect(0,0,w,h);g.fillStyle='#2a2a2a';
+    for(let y=22;y<h-10;y+=27)for(let x=22;x<w-10;x+=27){g.beginPath();g.arc(x,y,4.6,0,7);g.fill()}});
+  const peg=add(box(.56,.28,.006,[M.white,M.white,M.white,M.white,mat({map:pegTex,roughness:.6}),M.white],.002),-.87,1.57,.012);
+  for(const [x,y] of[[-.265,.125],[.265,.125],[-.265,-.125],[.265,-.125]])add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,16).rotateX(Math.PI/2),M.steel),-.87+x,1.57+y,.016);
+  const msg=k=>canvasTex(300,400,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#f7b38e');gr.addColorStop(.6,'#f6cdb4');gr.addColorStop(1,k%2?'#b9c4f2':'#f3a27c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.fillStyle='#fff';g.font='600 34px Poppins, Inter, sans-serif';g.textAlign='center';g.fillText('from now on',w/2,62);
+    g.strokeStyle='rgba(60,40,30,.55)';g.lineWidth=3;g.lineCap='round';for(let i=0;i<4;i++){g.beginPath();g.moveTo(60,150+i*42);for(let x=60;x<w-60-(i*17%50);x+=12)g.lineTo(x,150+i*42+Math.sin(x*.21+k+i)*4);g.stroke()}});
+  [-.2,-.067,.067,.2].forEach((x,k)=>{const c=add(new THREE.Mesh(new THREE.BoxGeometry(.075,.1,.002),[M.white,M.white,M.white,M.white,mat({map:msg(k),roughness:.7}),M.white]),-.87+x,1.56,.024);c.rotation.z=(k%2?.03:-.025);c.castShadow=true;
+    for(const dx of[-.015,.015]){const r=new THREE.Mesh(new THREE.TorusGeometry(.008,.0012,8,20),M.steel);r.rotation.y=Math.PI/2;add(r,-.87+x+dx,1.613,.02)}})}
 
 // 행잉 배너 두 장(실제 크기 42 × 118.9cm, 원본 AI 파일) + 위아래 흰 봉 + 레일 + 와이어
 const BW=.42,BH=1.189,BTOP=2.86;
@@ -176,22 +186,32 @@ function makeDevice(o){const g=new THREE.Group(),bev=Math.min(.0012,o.d*.2);
   (o.cams||[]).forEach(([x,y,r])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.0016,32).rotateX(Math.PI/2),M.black);c.position.set(x,y,-o.d-.0006);g.add(c)});
   if(o.bump){const b=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(o.bump[0],o.bump[1],o.bump[2]),{depth:.0012,bevelEnabled:false}),o.frame);b.position.set(o.bump[3],o.bump[4],-o.d-.0012);g.add(b)}
   return g}
+function tube(a,b,r,m,parent=scene){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B);
+  const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,16),m);o.position.copy(A).add(B).multiplyScalar(.5);
+  o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());o.castShadow=true;parent.add(o);return o}
 const ALU_SILVER=mat({color:'#d7d9dc',metalness:.85,roughness:.3}),ALU_GRAY=mat({color:'#5b5d61',metalness:.8,roughness:.38});
 
 /* ---------- 메인 다이 120 × 60 × 100 (흰 천) ---------- */
 const TABLE_H=1.0,TZ=.06+.30;   // 벽에서 6cm 띄움
 add(box(1.2,TABLE_H,.6,M.cloth,.02),0,TABLE_H/2,TZ);
 // 아이맥 받침 유리 선반
-const shelf=add(box(.66,.008,.26,M.glass),-.33,TABLE_H+.10,TZ-.13);
-for(const sx of[-.3,.3])for(const sz of[-.1,.1])add(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.1,12),M.acrylic),-.33+sx,TABLE_H+.05,TZ-.13+sz);
+// 사진처럼: 투명 유리판 + 흰 원통 다리(아래가 굵은 2단)
+const shelf=add(box(.62,.008,.24,M.glass,.003),-.27,TABLE_H+.10,TZ-.15);
+for(const sx of[-.27,.27])for(const sz of[-.09,.09]){const x=-.27+sx,z=TZ-.15+sz;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.016,.017,.055,24),M.white),x,TABLE_H+.0275,z).castShadow=true;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.045,24),M.white),x,TABLE_H+.0775,z).castShadow=true}
 // 아이맥 27"
 const imac=new THREE.Group();add(imac,-.26,TABLE_H+.104,TZ-.15);
 // 아이맥 27"(64.5 × 51.6cm): 위는 검은 유리 + 화면, 아래 은색 턱, 뒤는 알루미늄, 얇은 알루미늄 스탠드
 const GLASS=new THREE.MeshPhysicalMaterial({color:'#0b0b0c',roughness:.08,metalness:0,clearcoat:1,clearcoatRoughness:.05});
-const IM_W=.645,CHIN=.083,GL_H=.368,IM_Y=.148;   // IM_Y: 턱 아래 끝 높이(스탠드 위)
-add(box(IM_W,CHIN,.01,M.alu,.004),0,IM_Y+CHIN/2,0,imac);
+const IMAC_SILVER=mat({color:'#e3e4e6',metalness:.55,roughness:.3});
+const IM_W=.65,CHIN=.083,GL_H=.368,IM_Y=.148;   // IM_Y: 턱 아래 끝 높이(스탠드 위)
+add(box(IM_W,CHIN,.01,IMAC_SILVER,.004),0,IM_Y+CHIN/2,0,imac);
 add(box(IM_W,GL_H,.01,[M.alu,M.alu,M.alu,M.alu,GLASS,M.alu],.004),0,IM_Y+CHIN+GL_H/2,0,imac);
-add(box(IM_W-.01,CHIN+GL_H-.01,.012,M.alu,.006),0,IM_Y+(CHIN+GL_H)/2,-.007,imac);   // 뒤판
+add(box(IM_W-.01,CHIN+GL_H-.01,.012,IMAC_SILVER,.006),0,IM_Y+(CHIN+GL_H)/2,-.007,imac);   // 뒤판
+// 모니터 위 흰 모니터 조명 바
+add(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.45,24).rotateZ(Math.PI/2),M.white),0,IM_Y+CHIN+GL_H+.016,.006,imac).castShadow=true;
+add(box(.05,.014,.03,M.white,.004),0,IM_Y+CHIN+GL_H+.004,-.006,imac);
 // 화면: 전시 때 아이맥에서 틀던 영상(1920×1080, 소리 포함). 처음엔 소리 없이 자동 재생, 버튼으로 소리 켬
 const vid=document.createElement('video');Object.assign(vid,{src:'/exhibition/media/monitor.mp4',loop:true,muted:true,playsInline:true,crossOrigin:'anonymous',preload:'auto'});
 vid.setAttribute('playsinline','');vid.setAttribute('webkit-playsinline','');
@@ -206,13 +226,17 @@ const tryPlay=()=>{vid.muted=!wantSound;vid.play().catch(()=>{vid.muted=true;vid
 const unlock=()=>{if(wantSound&&vid.muted){vid.muted=false;vid.play().catch(()=>{})}else if(vid.paused)vid.play().catch(()=>{});['pointerdown','keydown','touchstart','wheel'].forEach(t=>removeEventListener(t,unlock,true))};
 ['pointerdown','keydown','touchstart','wheel'].forEach(t=>addEventListener(t,unlock,true));
 // 스탠드: 비스듬한 알루미늄 판 + 바닥판
-{const sp=add(box(.19,.2,.005,M.alu,.002),0,.1,-.06,imac);sp.rotation.x=.32}
-add(box(.19,.005,.2,M.alu,.002),0,.0025,-.05,imac);
+{const sp=add(box(.19,.2,.005,IMAC_SILVER,.002),0,.1,-.06,imac);sp.rotation.x=.32}
+add(box(.19,.005,.2,IMAC_SILVER,.002),0,.0025,-.05,imac);
 // 아크릴 스탠드 3개(Logon · Nowask · Onwara)
-[['logon',-.52],['nowask',-.33],['onwara',-.14]].forEach(([k,x])=>{
-  const g=new THREE.Group();add(g,x,TABLE_H,TZ+.14);
-  add(box(.15,.10,.004,[M.acrylic,M.acrylic,M.acrylic,M.acrylic,mat({map:tex(`/exhibition/tex/stand-${k}.webp`),roughness:.4}),M.acrylic]),0,.09,0,g);
-  add(box(.15,.04,.04,M.acrylic),0,.02,0,g)});
+// 사진처럼: 투명 아크릴 계단 받침 위에 세움(Nowask가 가장 높음), 앞에는 두꺼운 아크릴 블록 트레이
+[['logon',-.47,.0,.02],['nowask',-.29,.05,-.03],['onwara',-.11,.03,0]].forEach(([k,x,lift,dz])=>{
+  const g=new THREE.Group();add(g,x,TABLE_H,TZ+.1+dz);
+  if(lift)add(box(.16,lift,.12,M.acrylic,.002),0,lift/2,0,g);
+  add(box(.15,.10,.004,[M.acrylic,M.acrylic,M.acrylic,M.acrylic,mat({map:tex(`/exhibition/tex/stand-${k}.webp`),roughness:.4}),M.acrylic]),0,lift+.065,0,g);
+  add(box(.15,.015,.04,M.acrylic,.002),0,lift+.0075,0,g)});
+[[-.47,.13],[-.27,.2],[-.08,.15]].forEach(([x,w])=>{add(box(w,.014,.075,M.acrylic,.002),x,TABLE_H+.007,TZ+.24);
+  add(box(w-.03,.0015,.05,mat({color:'#f0b08c',roughness:.6,transparent:true,opacity:.55}),0),x,TABLE_H+.0005,TZ+.24)});
 // 명함대 3개(크림색)
 // 미니어처 명함꽂이 3개(실제 모델링 STL, mm → m, 위가 Z)
 new STLLoader().load('/exhibition/models/cardholder.stl',geo=>{geo.rotateX(-Math.PI/2);geo.scale(.001,.001,.001);geo.computeBoundingBox();const b=geo.boundingBox;
@@ -231,7 +255,12 @@ new STLLoader().load('/exhibition/models/cardholder.stl',geo=>{geo.rotateX(-Math
 // 휴대폰
 // 아이폰 17(71.5 × 149.6 × 7.95mm) — 앱 프로토타입 화면
 const phone=add(makeDevice({w:.0715,h:.1496,d:.00795,r:.0126,sw:.0677,sh:.1458,sr:.0108,frame:ALU_SILVER,back:mat({color:'#e9e6e1',roughness:.35}),map:tex('/exhibition/tex/iphone-app.webp'),
-  bump:[.032,.032,.008,-.0165,.0545],cams:[[-.0245,.0625,.0055],[-.0245,.0465,.0055]]}),.075,TABLE_H+.082,TZ-.02);phone.rotation.x=-.25;
+  bump:[.032,.032,.008,-.0165,.0545],cams:[[-.0245,.0625,.0055],[-.0245,.0465,.0055]]}),.075,TABLE_H+.096,TZ-.02);phone.rotation.x=-.25;
+// 맥세이프 거치대(실버 원형 받침 + 비스듬한 기둥 + 원형 패드)
+{const MS=mat({color:'#c8cacd',metalness:.7,roughness:.32});
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.042,.045,.008,48),MS),.075,TABLE_H+.004,TZ-.035).castShadow=true;
+  const arm=add(box(.022,.1,.008,MS,.003),.075,TABLE_H+.052,TZ-.045);arm.rotation.x=-.25;
+  const pad=add(new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.006,40).rotateX(Math.PI/2),MS),.075,TABLE_H+.085,TZ-.033);pad.rotation.x=-.25}
 // 다이얼 기기(크림 몸체 + 화면 + 주황 다이얼) · 흰 받침
 add(box(.42,.05,.2,M.white,.01),.3,TABLE_H+.025,TZ-.14);
 // 본체(실제 모델링, 280 × 177 × 121mm) — 화면 자리에 앱 화면 이미지
@@ -257,7 +286,7 @@ function mapOnto(mesh,map,plane){if(!mesh)return;mesh.updateMatrixWorld(true);
   mesh.material=new THREE.MeshBasicMaterial({map,toneMapped:false,side:THREE.DoubleSide})}
 // Try motion tracking 안내판 + 받침
 const sign=add(new THREE.Mesh(new THREE.PlaneGeometry(.15,.18),mat({map:tex('/exhibition/tex/sign.webp'),roughness:.5,side:THREE.DoubleSide})),.47,TABLE_H+.1,TZ+.16);sign.rotation.x=-.18;sign.castShadow=true;
-add(box(.18,.012,.12,mat({color:'#b5472a',roughness:.5}),.004),.47,TABLE_H+.006,TZ+.2);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.012,64),mat({color:'#b9583a',roughness:.55})),.46,TABLE_H+.006,TZ+.21).receiveShadow=true;
 // 트레이 위 다이얼(실제 모델링, 눕혀 둠)
 gl.load('/exhibition/models/dial.glb',g=>{const d=g.scene;tuneMaterials(d);mapOnto(byName(d,'다이얼 디스플레이 (아크릴 목업)::뒷판'),dialTex,'xy');d.rotation.x=-Math.PI/2;d.position.set(.44,TABLE_H+.012+.0102,TZ+.23);scene.add(d)});
 
@@ -268,27 +297,51 @@ const FRAME_W=mat({color:'#f7f7f5',roughness:.35,metalness:.1});
   for(const [w,h,x,y] of[[pw+2*f,f,0,ph+f/2],[pw+2*f,f,0,-f/2],[f,ph,-pw/2-f/2,ph/2],[f,ph,pw/2+f/2,ph/2]])add(box(w,h,.012,FRAME_W),x,y,0,g);
   g.rotation.x=-ang;add(g,-.28,.012+f,TZ+.3+Math.sin(ang)*(ph+f)+.012)}
 
-/* ---------- 왼쪽 유리 다이 40 × 60 × 80 ---------- */
+/* ---------- 왼쪽 유리 다이 40 × 60 × 80 (사진: 크롬 원형 파이프 · 맨 위 유리 · 그 아래 베이지 선반 · 아래쪽 가로대) ---------- */
 const st=new THREE.Group();add(st,-.84,0,.36);
-for(const y of[.80,.62])add(box(.40,.008,.60,M.glass),0,y,0,st);
-for(const sx of[-.19,.19])for(const sz of[-.29,.29])add(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.8,12),M.steel),sx,.4,sz,st);
-for(const y of[.2,.62,.80])for(const sz of[-.29,.29])add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.38,8).rotateZ(Math.PI/2),M.steel),0,y,sz,st);
-// 리플렛과 코스터
-['#9fb4e0','#f2a882','#f6c6a4'].forEach((c,i)=>{const b=add(box(.1,.14,.004,mat({color:c,roughness:.6})),-.12+i*.12,.87,-.1,st);b.rotation.x=-.35});
-// 원형 디스플레이 아크릴 3개(지름 8cm · 10T 투명 아크릴, 배면 인쇄)
-[1,2,3].forEach((k,i)=>{const x=-.11+i*.11;
-  const pr=new THREE.Mesh(new THREE.CircleGeometry(.039,64),mat({map:tex(`/exhibition/tex/disc-${k}.png`),transparent:true,roughness:.4}));pr.rotation.x=-Math.PI/2;add(pr,x,.8045,.12,st);
-  const ac=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.01,64),M.acrylic);ac.castShadow=true;add(ac,x,.809,.12,st)});
+const CHROME=mat({color:'#dfe1e3',metalness:1,roughness:.16});
+const GW=.40,GD=.60,GT=.80,hw=GW/2-.01,hd=GD/2-.01;
+for(const sx of[-hw,hw])for(const sz of[-hd,hd]){tube([sx,0,sz],[sx,GT,sz],.0085,CHROME,st);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0105,.012,16),CHROME),sx,GT-.006,sz,st);   // 위 이음쇠
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0105,.012,16),CHROME),sx,.70,sz,st)}
+for(const y of[GT-.012,.70,.24]){tube([-hw,y,-hd],[hw,y,-hd],.0075,CHROME,st);tube([-hw,y,hd],[hw,y,hd],.0075,CHROME,st);
+  tube([-hw,y,-hd],[-hw,y,hd],.0075,CHROME,st);tube([hw,y,-hd],[hw,y,hd],.0075,CHROME,st)}
+add(box(GW,.008,GD,M.glass,.002),0,GT+.004,0,st);
+add(box(GW-.02,.012,GD-.02,mat({color:'#e6dccb',roughness:.95}),.003),0,.70+.006,0,st);   // 베이지 천 선반
+// 아크릴 리플렛 꽂이(2단 × 3칸) + 그라데이션 리플렛 6장
+function leaflet(a,b,c,ink){return canvasTex(400,560,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(const [x,y,r,col] of[[w*.62,h*.62,w*.42,c],[w*.3,h*.86,w*.3,a]]){const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}
+  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(w/2,30,9,0,7);g.fill();
+  g.fillStyle=ink;g.font=`600 ${ink==='#fff'?58:30}px Poppins, Inter, sans-serif`;g.textAlign='center';g.fillText('from now on',w/2,ink==='#fff'?120:92)})}
+const LF=[leaflet('#9db3ec','#f4e6dc','rgba(244,160,120,.85)','#fff'),leaflet('#a8b9ee','#f6d6c4','rgba(250,170,130,.9)','#fff'),leaflet('#fbfaf7','#f3ece4','rgba(160,180,240,.55)','#e8743a'),
+  leaflet('#fbf7f2','#f2d9c8','rgba(160,180,240,.7)','#e8743a'),leaflet('#f6c8a8','#f2a985','rgba(255,220,190,.9)','#fff'),leaflet('#c3c9f0','#f0b896','rgba(250,160,110,.9)','#fff')];
+{const lh=new THREE.Group();add(lh,0,GT+.008,-.2,st);
+  add(box(.33,.004,.13,M.acrylic),0,.002,0,lh);
+  [[0,.045,.04],[1,.075,-.03]].forEach(([row,hgt,z])=>{add(box(.33,hgt,.003,M.acrylic),0,hgt/2,z+.02,lh);
+    for(let c=0;c<3;c++){const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.002),[M.white,M.white,M.white,M.white,mat({map:LF[row*3+c],roughness:.7}),M.white]);
+      l.castShadow=true;l.rotation.x=-.22;add(l,-.108+c*.108,(row?.035:0)+.072,z,lh)}});
+  for(const x of[-.165,.165])add(box(.003,.12,.12,M.acrylic),x,.06,0,lh)}
+// 원형 디스플레이 아크릴 3개(지름 8cm · 10T 투명 아크릴, 배면 인쇄) — 유리 위에 놓임
+[[1,-.07,.03],[2,.05,-.02],[3,.1,.12]].forEach(([k,x,z])=>{
+  const pr=new THREE.Mesh(new THREE.CircleGeometry(.039,64),mat({map:tex(`/exhibition/tex/disc-${k}.png`),transparent:true,roughness:.4}));pr.rotation.x=-Math.PI/2;add(pr,x,GT+.0085,z,st);
+  const ac=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.01,64),M.acrylic);ac.castShadow=true;add(ac,x,GT+.013,z,st)});
+// 펜 두 자루 · 엽서 몇 장
+[['#f0c9a8',-.02,-.06,.5],['#9fb8d8',.08,-.09,.35]].forEach(([c,x,z,r])=>{const pn=tube([x-.06*Math.cos(r),GT+.013,z-.06*Math.sin(r)],[x+.06*Math.cos(r),GT+.013,z+.06*Math.sin(r)],.0045,mat({color:c,roughness:.5}),st)});
+[[-.12,.12,.2,0],[-.03,-.02,-.15,1]].forEach(([x,z,r,k])=>{const c=add(new THREE.Mesh(new THREE.BoxGeometry(.09,.003,.13),[M.white,M.white,mat({map:LF[k*4],roughness:.7}),M.white,M.white,M.white]),x,GT+.0095,z,st);c.rotation.y=r});
 
-/* ---------- 오른쪽 아이패드 스탠드(모션 트래킹) ---------- */
-const ip=new THREE.Group();add(ip,.78,0,.5);
-add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.025,48),M.white),0,.0125,0,ip).receiveShadow=true;
-add(new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,1.0,16),M.white),0,.52,0,ip).castShadow=true;
-add(new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.12,16),M.alu),0,.62,0,ip);
-const tab=new THREE.Group();add(tab,0,1.12,.02,ip);tab.rotation.x=-.22;
-// 아이패드 프로 12.9 5세대(280.6 × 214.9 × 6.4mm, 스페이스 그레이) — 모션 트래킹 사이트 화면
+/* ---------- 아이패드: 다이 오른쪽 뒤 모서리에 물린 흰 관절 암 거치대(모션 트래킹) ---------- */
+{const W=M.white,cx=.585,cz=TZ-.26;
+  add(box(.05,.07,.06,W,.006),cx,TABLE_H-.02,cz);                       // 클램프
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.06,12),M.steel),cx,TABLE_H-.075,cz);
+  const p0=[cx,TABLE_H+.02,cz],p1=[cx,TABLE_H+.30,cz],p2=[.74,TABLE_H+.33,cz+.08],p3=[.86,TABLE_H+.28,cz+.2];
+  tube(p0,p1,.013,W);tube(p1,p2,.011,W);tube(p2,p3,.011,W);
+  for(const q of[p1,p2])add(new THREE.Mesh(new THREE.SphereGeometry(.017,20,14),W),...q);
+  add(new THREE.Mesh(new THREE.SphereGeometry(.015,20,14),W),...p3);}
+const tab=new THREE.Group();add(tab,.89,TABLE_H+.28,TZ-.02);tab.rotation.set(-.08,-.35,0);
+// 아이패드 프로 12.9 5세대(280.6 × 214.9 × 6.4mm, 스페이스 그레이) — 모션 트래킹 사이트 화면, 흰 홀더가 네 모서리를 잡음
 add(makeDevice({w:.2806,h:.2149,d:.0064,r:.018,sw:.2626,sh:.1969,sr:.0105,frame:ALU_GRAY,back:ALU_GRAY,map:tex('/exhibition/tex/ipad-motion.webp'),bump:[.03,.03,.006,.12,.0855]}),0,0,0,tab);
-add(box(.06,.24,.02,M.white),0,0,-.015,tab);
+add(box(.06,.06,.012,M.white,.004),0,0,-.012,tab);
+for(const [x,y] of[[-.135,.1],[.135,.1],[-.135,-.1],[.135,-.1]])add(box(.022,.022,.012,M.white,.004),x,y,-.004,tab);
 
 /* ---------- 조명 ---------- */
 scene.add(new THREE.HemisphereLight('#ffffff','#9a948c',.9));
@@ -302,7 +355,7 @@ const VIEWS={
   all:{p:[.45,1.6,4.6],t:[-.3,1.3,.2]},
   wall:{p:[-.35,2.1,2.1],t:[-.35,2.1,0]},
   table:{p:[.05,1.8,2.1],t:[-.05,1.1,.3]},
-  motion:{p:[1.35,1.3,2.0],t:[.78,1.08,.5]},
+  motion:{p:[1.25,1.45,1.25],t:[.86,1.27,.3]},
 };
 let fly=null;
 function go(k,instant){const v=VIEWS[k];const t=new THREE.Vector3(...v.t),p=new THREE.Vector3(...v.p);
